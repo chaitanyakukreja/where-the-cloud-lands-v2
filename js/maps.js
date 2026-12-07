@@ -45,9 +45,18 @@
     }
     live.push(map);
     map.touchZoomRotate.disableRotation();
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-    map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 100 }), 'top-left');
-    map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: opts.attribution || [] }), 'bottom-right');
+    if (opts.lensLayout) {
+      // Lens maps (js/lensmap.js): legend top-left and site card top-right sit over the map, so the
+      // zoom buttons go bottom-right and the scale bars (metric and imperial) bottom-left.
+      map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: opts.attribution || [] }), 'bottom-right');
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+      map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 110 }), 'bottom-left');
+      map.addControl(new maplibregl.ScaleControl({ unit: 'imperial', maxWidth: 110 }), 'bottom-left');
+    } else {
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+      map.addControl(new maplibregl.ScaleControl({ unit: 'metric', maxWidth: 100 }), 'top-left');
+      map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: opts.attribution || [] }), 'bottom-right');
+    }
     // The canvas gets a name for screen readers; the page always has a text list of the same content.
     map.getCanvas().setAttribute('aria-label', opts.label || 'Map');
 

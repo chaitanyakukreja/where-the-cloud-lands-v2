@@ -17,6 +17,52 @@
       (items.length ? '<ul class="plain news-list">' + items.map(V2.newsItem).join('') + '</ul>' : '<p class="missing">' + esc(emptyText) + '</p>') + '</section>';
   };
 
+  function lensParams(st) {
+    var q = {};
+    if (st.lenses.length) q.lens = st.lenses.join(',');
+    if (st.site) q.site = st.site;
+    if (st.base === 'plain') q.base = 'plain';
+    return q;
+  }
+  function placeMapOpts(core, pl, sitesFc, params, mode) {
+    return {
+      mode: mode, core: core, placeFips: pl.place_fips, placeName: pl.place_name, sites: sitesFc, boundary: pl.boundary || null,
+      bounds: pl.bbox || V2.bboxOf(sitesFc.features.map(function (f) { return f.geometry; })),
+      lenses: (params.get('lens') || '').split(',').filter(Boolean), base: params.get('base'), siteId: params.get('site') || '',
+      label: 'Map of data center sites in ' + pl.place_name + '. The site picker above the map and the list of sites on the place page have the same sites.',
+      fullHref: function (st) {
+        return mode === 'full' ? V2.href('place/' + pl.place_fips) : V2.href('place/' + pl.place_fips + '/map', lensParams(st));
+      },
+      onState: mode === 'full' ? function (st) {
+        // Keep the link shareable without reloading the page (replaceState does not fire "hashchange").
+        history.replaceState(null, '', location.pathname + location.search + V2.href('place/' + pl.place_fips + '/map', lensParams(st)));
+      } : null
+    };
+  }
+
+  /* Full-screen map: #/place/<fips>/map?lens=water,energy&site=<site_id>&base=plain */
+  V2.renderPlaceMap = function (main, core, fips, params) {
+    main.innerHTML = '<p class="muted">Loading…</p>';
+    return V2.loadPlace(fips).then(function (r) {
+      var pl = r.place, sitesFc = r.sites || V2.fc([]);
+      V2.setTitle('Map · ' + pl.place_name + ', ' + pl.state_name);
+      main.classList.add('main-full');
+      main.innerHTML = V2.breadcrumb([['Start', V2.href('')], [pl.state_name, V2.href('state/' + pl.state_abbr)], [pl.place_name, V2.href('place/' + fips)], ['Map']]) +
+        '<h1 class="h-map-full">Map of ' + esc(pl.place_name) + '</h1><div id="full-map"></div>';
+      var host = main.querySelector('#full-map');
+      V2.lensMap(host, placeMapOpts(core, pl, sitesFc, params, 'full'));
+      // The map fills the rest of the window.
+      function fit() {
+        var el = host.querySelector('.lm-map');
+        if (!el || !document.body.contains(el)) { window.removeEventListener('resize', fit); return; }
+        var top = el.getBoundingClientRect().top + window.scrollY;
+        el.style.height = Math.max(420, window.innerHeight - top - 16) + 'px';
+      }
+      fit();
+      window.addEventListener('resize', fit);
+    });
+  };
+
   V2.renderPlace = function (main, core, fips, params) {
     main.innerHTML = '<p class="muted">Loading…</p>';
     return Promise.all([V2.loadPlace(fips), V2.loadNews()]).then(function (r) {
@@ -63,12 +109,12 @@
 
       main.innerHTML = V2.breadcrumb([['Start', V2.href('')], [pl.state_name, V2.href('state/' + pl.state_abbr)], [pl.place_name]]) +
         '<h1>' + esc(pl.place_name) + '</h1><p class="lead">' + V2.badge(cov.badge) + ' · ' + V2.plural(feats.length, 'mapped site') + ' · ' + esc(pl.state_name) + '</p>' +
-        '<div class="two-col wide-left"><div><h2 id="h-map">Map of sites</h2>' +
-        '<p class="small muted">Numbered circles are groups of nearby sites; click one to zoom in. Click a single point to open its site page. Every site is also in the list below the map.</p>' +
-        '<div id="place-map" class="map map-tall"></div></div>' +
-        '<div><section class="coverage-box" aria-labelledby="h-cov"><h2 id="h-cov">What we have collected here</h2><p>' + V2.badge(cov.badge) + '</p>' +
+        '<h2 id="h-map">Map</h2>' +
+        '<p class="small muted lm-intro">Violet points are data center sites; numbered circles are groups of nearby sites (click to zoom in). Turn on a lens to add context layers. Click a site, or pick one from the list, to see the distance to the nearest substation, power line, water and school.</p>' +
+        '<div id="place-map"></div>' +
+        '<section class="coverage-box" aria-labelledby="h-cov"><h2 id="h-cov">What we have collected here</h2><p>' + V2.badge(cov.badge) + '</p>' +
         '<dl class="facts"><dt>We have</dt><dd>' + V2.show(cov.what_we_have) + '</dd><dt>We don’t have</dt><dd>' + V2.show(cov.what_we_dont) + '</dd>' +
-        '<dt>Last checked</dt><dd>' + V2.show(cov.checked_at) + '</dd></dl><p class="small"><strong>' + esc(V2.COVERAGE_SENTENCE) + '</strong></p></section></div></div>' +
+        '<dt>Last checked</dt><dd>' + V2.show(cov.checked_at) + '</dd></dl><p class="small"><strong>' + esc(V2.COVERAGE_SENTENCE) + '</strong></p></section>' +
         '<h2>Key numbers</h2><ul class="measures">' + keyNums + '</ul>' +
         '<div class="two-col"><section aria-labelledby="h-cases"><h2 id="h-cases">Cases (land-use applications)</h2>' + cases + '</section>' +
         '<section aria-labelledby="h-rules"><h2 id="h-rules">Rules for the whole ' + esc(pl.place_kind === 'county' ? 'county' : 'place') + '</h2>' + rules + '</section></div>' +
@@ -87,19 +133,7 @@
       filter.addEventListener('input', applyFilter);
       applyFilter();
 
-      if (window.maplibregl) {
-        var b = pl.bbox || V2.bboxOf(feats.map(function (f) { return f.geometry; }));
-        V2.makeMap(main.querySelector('#place-map'), { bounds: b, cooperative: false,
-          label: 'Map of mapped data center sites in ' + pl.place_name + '. The list of sites below has the same sites.',
-          attribution: ['Sites: OpenStreetMap contributors, Overture Maps Foundation, EPA ECHO'],
-          onReady: function (m) {
-            if (pl.boundary) {
-              m.addSource('boundary', { type: 'geojson', data: { type: 'Feature', geometry: pl.boundary, properties: {} } });
-              m.addLayer({ id: 'boundary-line', type: 'line', source: 'boundary', paint: { 'line-color': '#555', 'line-width': 1.5, 'line-dasharray': [3, 2] } });
-            }
-            V2.addSiteLayers(m, sitesFc, function (p) { location.hash = V2.href('site/' + p.site_id); });
-          } });
-      }
+      V2.lensMap(main.querySelector('#place-map'), placeMapOpts(core, pl, sitesFc, params, 'place'));
     });
   };
 })();

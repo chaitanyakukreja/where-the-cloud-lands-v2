@@ -6,9 +6,6 @@
 
   var SECTIONS = [['summary', 'Summary'], ['size', 'Size'], ['type', 'Type'], ['decisions', 'Decisions & conditions'], ['voice', 'What people said'],
     ['land', 'Land'], ['water', 'Water'], ['energy', 'Energy'], ['community', 'Community'], ['news', 'News'], ['how', 'How we know']];
-  var LENS_LAYERS = { land: ['zoning'], water: ['waterways', 'water_bodies'], energy: ['power_lines', 'substations'], community: ['schools'] };
-  var ZONING_FILL = ['match', ['get', 'group'], 'residential', '#efe2c4', 'industrial', '#d6d8e4', 'commercial', '#e4dbe6',
-    'agricultural-rural', '#e9e7d3', 'mixed', '#e0e0e0', '#ececec'];
 
   function archLabel(core, id) { var a = core.archById[id]; return a ? a.label : (V2.isMissing(id) ? 'Unknown' : V2.label(id)); }
 
@@ -60,7 +57,6 @@
         '<dt>Site confidence</dt><dd>' + V2.confidence(s.site_confidence) + ' <span class="small muted">(' + (V2.isMissing(s.n_sources) ? 'number of sources not recorded' : 'found by ' + V2.plural(s.n_sources, 'source')) + ')</span></dd>' +
         '<dt>Local records</dt><dd>' + V2.badge(d.coverage && d.coverage.badge) + '</dd>' +
         '<dt>Site ID</dt><dd><code>' + esc(s.site_id) + '</code></dd></dl>';
-      var lensBtns = V2.LENSES.map(function (l) { return '<button type="button" class="lens-btn" data-lens="' + l[0] + '" aria-pressed="false">' + l[1] + '</button>'; }).join('');
 
       /* ---- Size ---- */
       var sizeRow = Object.assign({ label: 'Building footprint (area of matched building outlines)', value: size.footprint_area_m2, unit: 'm2' }, size);
@@ -132,7 +128,7 @@
         var themes = {};
         voices.forEach(function (o) { (o.v.themes || []).forEach(function (t) { if (V2.LENS.voice_theme[t] === lens) themes[t] = (themes[t] || 0) + 1; }); });
         var html = '<p class="muted">' + esc(V2.LENSES.filter(function (l) { return l[0] === lens; })[0][2]) + '</p>' +
-          (LENS_LAYERS[lens] ? '<p><button type="button" class="show-on-map" data-lens="' + lens + '">Show ' + esc(lens) + ' layers on the map</button></p>' : '') +
+          ('land water energy community'.indexOf(lens) >= 0 ? '<p><button type="button" class="show-on-map" data-lens="' + lens + '">Show ' + esc(lens) + ' layers on the map</button></p>' : '') +
           (rows.length ? '<ul class="measures">' + rows.map(function (c) { return '<li>' + V2.measure(c) + '</li>'; }).join('') + '</ul>' : '<p>' + V2.noSource() + '</p>');
         if (lens === 'water') {
           var tn = '<h4>What this type of facility typically involves</h4>';
@@ -178,8 +174,7 @@
 
       var body = {
         summary: '<p class="summary-sentence">' + esc(summarySentence(core, d)) + '</p>' + facts +
-          '<div class="lens-bar" role="group" aria-label="Show context layers on the map">' + lensBtns + '</div>' +
-          '<div id="site-map" class="map"></div><p class="small muted">Context layers are drawn only within about ' + V2.fmt(d.nearby_radius_m || 1500) + ' m of this site. Dashed lines join the site to the nearest feature measured below.</p>',
+          '<div id="site-map"></div><p class="small muted">Context layers come from the area within about ' + V2.fmt(d.nearby_radius_m || 1500) + ' m of this site where available, otherwise from the place’s layer files. Dashed lines join the site to the nearest feature measured in the Land, Water, Energy and Community sections.</p>',
         size: sizeHtml, type: typeHtml, decisions: decHtml, voice: voiceHtml,
         land: lensHtml('land'), water: lensHtml('water'), energy: lensHtml('energy'), community: lensHtml('community'),
         news: newsHtml, how: howHtml
@@ -210,76 +205,34 @@
         Array.prototype.forEach.call(main.querySelectorAll('.site-sec'), function (sec) { io.observe(sec); });
       }
 
-      /* ---- Map ---- */
-      var map = null, ready = false, active = {};
-      function connectors() {
-        var feats = [];
-        ctx.forEach(function (c) {
-          if (!active[c.lens] || !c.target_lonlat || V2.isMissing(c.value)) return;
-          feats.push({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[s.lon, s.lat], c.target_lonlat] }, properties: {} });
-          feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: c.target_lonlat }, properties: { text: V2.fmt(c.value) + ' m' } });
+      /* ---- Map: the same lens map as the place page (js/lensmap.js), zoomed to this site ---- */
+      var r0 = (d.nearby_radius_m || 1500) * 0.6;
+      var dlat = r0 / 110540, dlon = typeof s.lat === 'number' ? r0 / (111320 * Math.cos(s.lat * Math.PI / 180)) : 0;
+      var lm = null;
+      var mapHost = main.querySelector('#site-map');
+      V2.getJson('places/' + s.place_fips + '.geojson', true).then(function (placeSites) {
+        if (!document.body.contains(mapHost)) return;
+        lm = V2.lensMap(mapHost, {
+          mode: 'site', core: core, placeFips: s.place_fips, placeName: s.place_name, pageSite: d, siteId: s.site_id,
+          sites: placeSites || V2.fc(typeof s.lon === 'number' ? [{ type: 'Feature', geometry: { type: 'Point', coordinates: [s.lon, s.lat] }, properties: { site_id: s.site_id, site_name: s.site_name, site_confidence: s.site_confidence } }] : []),
+          bounds: typeof s.lon === 'number' ? [s.lon - dlon, s.lat - dlat, s.lon + dlon, s.lat + dlat] : null,
+          label: 'Map of ' + (s.site_name || s.site_id) + ' and nearby context. The numbers are listed in the Land, Water, Energy and Community sections.',
+          fullHref: function (st) {
+            var q = { site: s.site_id };
+            if (st.lenses.length) q.lens = st.lenses.join(',');
+            return V2.href('place/' + s.place_fips + '/map', q);
+          }
         });
-        return V2.fc(feats);
-      }
-      function applyLenses() {
-        Array.prototype.forEach.call(main.querySelectorAll('.lens-btn'), function (b) { b.setAttribute('aria-pressed', active[b.getAttribute('data-lens')] ? 'true' : 'false'); });
-        if (!map || !ready) return;
-        Object.keys(LENS_LAYERS).forEach(function (lens) {
-          map.getStyle().layers.forEach(function (l) {
-            if (l.id.indexOf('nb-' + lens + '-') === 0) map.setLayoutProperty(l.id, 'visibility', active[lens] ? 'visible' : 'none');
-          });
-        });
-        var conn = connectors();
-        map.getSource('conn').setData(conn);
-        // Keep the site and the nearest features of the chosen lenses in view.
-        if (conn.features.length) {
-          var bb = V2.bboxOf(conn.features.map(function (f) { return f.geometry; }));
-          map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: 50, maxZoom: 16, animate: !V2.reducedMotion() });
-        }
-      }
-      Array.prototype.forEach.call(main.querySelectorAll('.lens-btn'), function (b) {
-        b.addEventListener('click', function () { var l = b.getAttribute('data-lens'); active[l] = !active[l]; applyLenses(); });
       });
       Array.prototype.forEach.call(main.querySelectorAll('.show-on-map'), function (b) {
         b.addEventListener('click', function () {
-          active = {}; active[b.getAttribute('data-lens')] = true; applyLenses();
-          var sec = main.querySelector('#sec-summary');
-          sec.scrollIntoView({ block: 'start' });
-          main.querySelector('.lens-btn[data-lens="' + b.getAttribute('data-lens') + '"]').focus({ preventScroll: true });
+          var k = b.getAttribute('data-lens');
+          if (lm) lm.setOnly(k);
+          main.querySelector('#sec-summary').scrollIntoView({ block: 'start' });
+          var chip = main.querySelector('.lm-chip[data-lens="' + k + '"]');
+          if (chip) chip.focus({ preventScroll: true });
         });
       });
-
-      if (window.maplibregl && typeof s.lon === 'number') {
-        var r0 = (d.nearby_radius_m || 1500) * 0.6;
-        var dlat = r0 / 110540, dlon = r0 / (111320 * Math.cos(s.lat * Math.PI / 180));
-        map = V2.makeMap(main.querySelector('#site-map'), { bounds: [s.lon - dlon, s.lat - dlat, s.lon + dlon, s.lat + dlat], cooperative: true,
-          label: 'Map of ' + (s.site_name || s.site_id) + ' and nearby context. The numbers are listed in the Land, Water, Energy and Community sections.',
-          attribution: ['Sites and context: OpenStreetMap contributors, Overture Maps Foundation, EPA ECHO, county GIS'],
-          onReady: function (m) {
-            var nb = d.nearby || {};
-            function src(id, data) { m.addSource(id, { type: 'geojson', data: data || V2.fc([]) }); }
-            src('nb-zoning', nb.zoning); src('nb-water_bodies', nb.water_bodies); src('nb-waterways', nb.waterways);
-            src('nb-power_lines', nb.power_lines); src('nb-substations', nb.substations); src('nb-schools', nb.schools);
-            m.addLayer({ id: 'nb-land-zoning', type: 'fill', source: 'nb-zoning', paint: { 'fill-color': ZONING_FILL, 'fill-opacity': 0.6, 'fill-outline-color': '#999' } });
-            m.addLayer({ id: 'nb-land-zoning-label', type: 'symbol', source: 'nb-zoning', layout: { 'text-field': ['coalesce', ['get', 'district'], ''], 'text-font': V2.MAP.FONT_R, 'text-size': 11 }, paint: { 'text-color': '#444', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
-            m.addLayer({ id: 'nb-water-bodies', type: 'fill', source: 'nb-water_bodies', paint: { 'fill-color': '#a9c6de', 'fill-opacity': 0.8 } });
-            m.addLayer({ id: 'nb-water-ways', type: 'line', source: 'nb-waterways', paint: { 'line-color': '#4f81ad', 'line-width': 2 } });
-            m.addLayer({ id: 'nb-energy-lines', type: 'line', source: 'nb-power_lines', paint: { 'line-color': '#444', 'line-width': 2 } });
-            m.addLayer({ id: 'nb-energy-subs', type: 'circle', source: 'nb-substations', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-color': '#666', 'circle-radius': 6, 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
-            m.addLayer({ id: 'nb-community-schools', type: 'circle', source: 'nb-schools', filter: ['==', ['geometry-type'], 'Point'], paint: { 'circle-color': '#fff', 'circle-radius': 6, 'circle-stroke-color': '#444', 'circle-stroke-width': 2 } });
-            m.addLayer({ id: 'nb-community-schools-label', type: 'symbol', source: 'nb-schools', layout: { 'text-field': ['coalesce', ['get', 'name'], 'School'], 'text-font': V2.MAP.FONT_R, 'text-size': 11, 'text-offset': [0, 1.2], 'text-anchor': 'top' }, paint: { 'text-color': '#333', 'text-halo-color': '#fff', 'text-halo-width': 1.5 } });
-            src('fp', d.footprints);
-            m.addLayer({ id: 'fp-fill', type: 'fill', source: 'fp', paint: { 'fill-color': V2.MAP.ACCENT, 'fill-opacity': 0.45 } });
-            m.addLayer({ id: 'fp-line', type: 'line', source: 'fp', paint: { 'line-color': V2.MAP.ACCENT_DARK, 'line-width': 1.5 } });
-            src('conn', V2.fc([]));
-            m.addLayer({ id: 'conn-line', type: 'line', source: 'conn', filter: ['==', ['geometry-type'], 'LineString'], paint: { 'line-color': '#111', 'line-width': 1.5, 'line-dasharray': [2, 1.5] } });
-            m.addLayer({ id: 'conn-label', type: 'symbol', source: 'conn', filter: ['==', ['geometry-type'], 'Point'], layout: { 'text-field': ['get', 'text'], 'text-font': V2.MAP.FONT_B, 'text-size': 11.5, 'text-allow-overlap': true }, paint: { 'text-color': '#111', 'text-halo-color': '#fff', 'text-halo-width': 2 } });
-            src('pt', { type: 'Feature', geometry: { type: 'Point', coordinates: [s.lon, s.lat] }, properties: {} });
-            m.addLayer({ id: 'pt', type: 'circle', source: 'pt', paint: { 'circle-color': V2.MAP.ACCENT, 'circle-radius': 8, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2 } });
-            ready = true;
-            applyLenses();
-          } });
-      }
 
       // Jump to a section if the link asked for one.
       var want = params.get('s');

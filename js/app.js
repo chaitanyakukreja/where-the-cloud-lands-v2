@@ -2,6 +2,7 @@
    #/                      Start here
    #/state/<ST>            State page            (e.g. #/state/VA)
    #/place/<fips>          Place page            (e.g. #/place/51107)
+   #/place/<fips>/map      Full-screen map; ?lens=land,water&site=<site_id>&base=plain
    #/site/<site_id>        Site page; ?s=<section> jumps to a section (e.g. ?s=water)
    #/compare?places=a,b,c  Compare
    #/methods, #/download */
@@ -31,7 +32,7 @@
   function route(core) {
     var r = V2.parseHash();
     var page = r.segs[0] || 'start';
-    var key = page + '/' + (r.segs[1] || '') + (page === 'compare' ? '?' + r.params.get('places') : '');
+    var key = page + '/' + (r.segs[1] || '') + (r.segs[2] ? '/' + r.segs[2] : '') + (page === 'compare' ? '?' + r.params.get('places') : '');
     setNav({ state: 'start', place: 'start', site: 'start' }[page] || page);
 
     // Same page, new section (site page jump menu): scroll only, keep the map.
@@ -40,10 +41,12 @@
       return;
     }
     V2.cleanupMaps();
+    main.classList.remove('main-full');
     var p;
     try {
       if (page === 'start') p = V2.renderStart(main, core);
       else if (page === 'state') p = V2.renderState(main, core, (r.segs[1] || '').toUpperCase());
+      else if (page === 'place' && r.segs[2] === 'map') p = V2.renderPlaceMap(main, core, r.segs[1] || '', r.params);
       else if (page === 'place') p = V2.renderPlace(main, core, r.segs[1] || '', r.params);
       else if (page === 'site') p = V2.renderSite(main, core, r.segs[1] || '', r.params);
       else if (page === 'compare') p = V2.renderCompare(main, core, r.params);

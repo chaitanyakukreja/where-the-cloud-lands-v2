@@ -159,8 +159,6 @@ blockquote.source-quote { margin: .35rem 0; padding: .25rem 0 .25rem .9rem; bord
 .site-sec:first-child { border-top: 0; }
 .site-sec h2 { margin-top: 1rem; }
 .summary-sentence { font-size: 1.15rem; max-width: 46rem; }
-.lens-bar { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0; }
-.lens-btn[aria-pressed="true"] { background: var(--accent); color: #fff; }
 .type-main { font-size: 1.1rem; }
 .type-label { font-weight: 600; }
 .typical { border-left: 3px solid var(--border); padding: .1rem 0 .1rem 1rem; margin: 1rem 0; max-width: 46rem; }
@@ -179,6 +177,68 @@ ul.cond-list li { margin-bottom: .6rem; }
 .voice-table th { color: var(--text-2); font-weight: 600; }
 .cite { border-left: 2px solid var(--accent); padding: .5rem 1rem; }
 ul.limits li { margin-bottom: .4rem; max-width: 46rem; }
+
+/* ---- Lens map (js/lensmap.js): place page, full map, site page ----
+   Chips are neutral (dark when on); violet stays reserved for data centers. */
+.lm { margin: .25rem 0 1rem; }
+.lm-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1.5rem; padding: 0 0 .6rem; }
+.lm-group { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.lm-group-label { font-size: .85rem; color: var(--text-2); margin-right: .2rem; }
+button.lm-chip { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.25rem; padding: .3rem .8rem .3rem .65rem; font-size: .9rem;
+  color: var(--text); background: #fff; border: 1px solid #767676; border-radius: 0; }
+button.lm-chip:hover { background: var(--bg-soft); color: var(--text); }
+button.lm-chip[aria-pressed="true"] { background: #222; border-color: #222; color: #fff; font-weight: 600; }
+button.lm-chip[aria-pressed="true"]::after { content: "on"; font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-left: 1px solid #777; padding-left: .45rem; }
+.lm-sw { display: inline-block; width: 12px; height: 12px; border: 1px solid rgba(0,0,0,.35); flex: none; }
+button.lm-chip[aria-pressed="true"] .lm-sw { border-color: #fff; }
+button.lm-base { padding-left: .8rem; }
+.lm-select { font: inherit; font-size: .9rem; color: var(--text); background: #fff; border: 1px solid #767676; padding: .35rem .45rem; min-height: 2.25rem; max-width: 16rem; border-radius: 0; }
+.lm-link { font-size: .9rem; white-space: nowrap; }
+.lm-stage { position: relative; }
+.lm-map.map { height: clamp(420px, 68vh, 720px); border: 1px solid var(--border); }
+.lm-site .lm-map.map { height: 440px; }
+.lm-stage > .map-note { margin: .3rem 0 0; }
+
+.lm-legend, .lm-card { position: absolute; top: 10px; z-index: 3; background: #fff; border: 1px solid #bbb; font-size: .82rem; line-height: 1.35; }
+.lm-legend { left: 10px; width: 15.5rem; max-height: calc(100% - 90px); overflow-y: auto; }
+.lm-legend > summary { cursor: pointer; font-weight: 600; padding: .45rem .7rem; list-style-position: inside; }
+.lm-legend-body { padding: 0 .7rem .55rem; }
+.lm-lg-h { font-weight: 600; margin: .5rem 0 .2rem; font-size: .82rem; }
+ul.lm-lg { list-style: none; margin: 0; padding: 0; }
+ul.lm-lg li { display: flex; align-items: center; gap: .5rem; margin: .18rem 0; }
+ul.lm-lg.lm-lg-sep { border-top: 1px solid var(--border); margin-top: .5rem; padding-top: .3rem; }
+.lm-lg-sym { flex: none; width: 24px; display: inline-flex; align-items: center; justify-content: center; }
+.lm-lg-box { display: inline-block; width: 18px; height: 12px; border: 1px solid #9a9a9a; }
+.lm-lg-line { display: inline-block; width: 22px; height: 0; }
+.lm-lg-cluster { display: inline-flex; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; align-items: center; justify-content: center; }
+.lm-lg-sel { display: inline-block; width: 18px; height: 18px; border: 2.5px solid #111; border-radius: 50%; }
+.lm-lg-school { display: inline-block; width: 11px; height: 11px; border: 2px solid #4d4d4d; border-radius: 50%; background: #fff; }
+li.lm-lg-ramp-row { flex-direction: column; align-items: flex-start !important; gap: .2rem !important; }
+.lm-lg-ramp { display: grid; grid-template-columns: 1fr; gap: .1rem; }
+.lm-lg-ramp span { display: flex; align-items: center; gap: .45rem; }
+.lm-lg-ramp i { display: inline-block; width: 22px; height: 11px; border: 1px solid #b5b5b5; }
+.lm-lg-none, .lm-lg-tip { margin: .1rem 0 .3rem; color: var(--text-2); font-style: italic; }
+.lm-lg-tip { border-top: 1px solid var(--border); padding-top: .35rem; margin-top: .5rem; }
+
+.lm-card { right: 10px; width: 19rem; max-height: calc(100% - 90px); overflow-y: auto; padding: .6rem .8rem .7rem; font-size: .875rem; }
+.lm-card:focus { outline: none; }
+.lm-card-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.lm-kicker { margin: 0; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-2); }
+button.lm-close { font-size: .8rem; padding: .15rem .5rem; color: var(--text); border-color: #767676; }
+button.lm-close:hover { background: var(--bg-soft); color: var(--text); }
+.lm-card h3 { margin: .3rem 0 .5rem; font-size: 1.02rem; }
+dl.lm-facts { display: grid; grid-template-columns: max-content 1fr; gap: .2rem .8rem; margin: 0 0 .5rem; }
+dl.lm-facts dt { color: var(--text-2); }
+dl.lm-facts dd { margin: 0; }
+.lm-card-sub { margin: .5rem 0 .2rem; color: var(--text-2); }
+ul.lm-dist { list-style: none; margin: 0 0 .4rem; padding: 0; }
+ul.lm-dist li { display: flex; justify-content: space-between; gap: .75rem; padding: .18rem 0; border-bottom: 1px solid var(--border); }
+ul.lm-dist strong { white-space: nowrap; font-weight: 600; }
+.lm-card-link { margin: .5rem 0 0; font-weight: 600; }
+.lm-tip .maplibregl-popup-content { font-size: .82rem; }
+main.main-full { max-width: none; padding-bottom: .5rem; }
+.h-map-full { font-size: 1.3rem; margin-bottom: .4rem; }
+.maplibregl-ctrl-scale { font-family: var(--font); font-size: 11px; color: #333; border-color: #555; }
 
 /* ---- Narrow screens (phones) ---- */
 @media (max-width: 800px) {
@@ -200,4 +260,16 @@ ul.limits li { margin-bottom: .4rem; max-width: 46rem; }
   dl.facts dd { margin-bottom: .5rem; }
   h1 { font-size: 1.4rem; }
 }
+/* Phones: legend (collapsed by default) and site card sit below the map instead of over it. */
+@media (max-width: 640px) {
+  .lm-bar { gap: .5rem; }
+  .lm-tools { width: 100%; }
+  .lm-select { flex: 1; max-width: none; }
+  .lm-pick { display: flex; flex: 1; }
+  .lm-map.map, .lm-site .lm-map.map { height: 62vh; min-height: 340px; }
+  .lm-legend, .lm-card { position: static; width: auto; max-height: none; margin-top: .5rem; }
+}
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+/* Lens map: attribution wraps on the right so the scale bars (bottom-left) stay readable. */
+.lm .maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib { max-width: min(36rem, calc(100vw - 12rem)); }
+.lm .maplibregl-ctrl-attrib-inner { line-height: 1.3; }
