@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Where the Cloud Lands</title>
+  <meta name="description" content="Data center sites in Virginia and New York: size, type, local decisions, what people said, and land, water, energy and community context, each with its source.">
+  <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="sample-banner" class="sample-banner" role="note" hidden>
+    SAMPLE DATA: fictional records for testing only. These are not real sites, decisions or sources.
+  </div>
+  <header class="site-header">
+    <p class="site-title"><a href="#/">Where the Cloud Lands</a></p>
+    <p class="site-subtitle">What data centers do to the land, water, energy and community around them, who decided, and what people said.</p>
+    <nav class="main-nav" aria-label="Main">
+      <ul>
+        <li><a href="#/" data-route="start">Start here</a></li>
+        <li><a href="#/compare" data-route="compare">Compare</a></li>
+        <li><a href="#/methods" data-route="methods">Methods &amp; limits</a></li>
+        <li><a href="#/download" data-route="download">Download</a></li>
+      </ul>
+    </nav>
+  </header>
+  <p class="draft-banner" role="note">Draft data: decisions were coded by an AI agent from county documents and have not yet been checked by a person. Every item links to its source. <a href="#/methods">About &amp; methods</a></p>
+
+  <main id="main" tabindex="-1">
+    <p class="muted">Loading data…</p>
+  </main>
+
+  <footer class="site-footer">
+    <p>A student research project, NYU CUSP. Not legal advice; not an assessment of any decision, company or person.</p>
+    <p id="footer-meta"></p>
+  </footer>
+
+  <script src="vendor/maplibre/maplibre-gl.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/maps.js"></script>
+  <script src="js/page-start.js"></script>
+  <script src="js/page-state.js"></script>
+  <script src="js/page-place.js"></script>
+  <script src="js/page-site.js"></script>
+  <script src="js/page-other.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
