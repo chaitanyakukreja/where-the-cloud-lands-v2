@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[-79.442226,37.793413]},"properties":{"site_id":"VA-163-S-0001","site_name":"Peterson Data Center","operator_name":null,"site_confidence":"low","dc_archetype":"unknown","footprint_area_m2":398.5,"n_decisions":0,"place_fips":"51163"}}]}

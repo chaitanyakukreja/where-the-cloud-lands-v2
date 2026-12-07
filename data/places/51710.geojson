@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[-76.235504,36.861936]},"properties":{"site_id":"VA-710-S-0001","site_name":null,"operator_name":null,"site_confidence":"low","dc_archetype":"unknown","footprint_area_m2":9396.5,"n_decisions":0,"place_fips":"51710"}}]}

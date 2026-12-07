@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[-73.689197,42.732186]},"properties":{"site_id":"NY-083-S-0001","site_name":null,"operator_name":null,"site_confidence":"low","dc_archetype":"unknown","footprint_area_m2":2096.3,"n_decisions":0,"place_fips":"36083"}}]}

@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[-73.682069,40.650809]},"properties":{"site_id":"NY-059-S-0001","site_name":null,"operator_name":null,"site_confidence":"low","dc_archetype":"unknown","footprint_area_m2":null,"n_decisions":0,"place_fips":"36059"}}]}

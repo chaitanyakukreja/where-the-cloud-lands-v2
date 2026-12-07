@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[-77.303238,38.862194]},"properties":{"site_id":"VA-600-S-0001","site_name":null,"operator_name":null,"site_confidence":"low","dc_archetype":"unknown","footprint_area_m2":2439.2,"n_decisions":0,"place_fips":"51600"}}]}

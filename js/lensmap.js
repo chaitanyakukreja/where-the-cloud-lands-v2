@@ -35,7 +35,9 @@
     nearest_waterway_m: { lens: 'water', label: 'Water' },
     nearest_substation_m: { lens: 'energy', label: 'Substation' },
     nearest_power_line_m: { lens: 'energy', label: 'Power line' },
-    nearest_school_m: { lens: 'community', label: 'School' }
+    nearest_school_m: { lens: 'community', label: 'School' },
+    community_nearest_public_school_m: { lens: 'community', label: 'Public school' },
+    energy_nearest_plant_m: { lens: 'energy', label: 'Power plant' }
   };
 
   function isNarrow() { return window.matchMedia && window.matchMedia('(max-width: 640px)').matches; }

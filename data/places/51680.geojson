@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[-79.14268,37.415722]},"properties":{"site_id":"VA-680-S-0001","site_name":"Lumos Networks","operator_name":null,"site_confidence":"low","dc_archetype":"unknown","footprint_area_m2":869.3,"n_decisions":0,"place_fips":"51680"}}]}

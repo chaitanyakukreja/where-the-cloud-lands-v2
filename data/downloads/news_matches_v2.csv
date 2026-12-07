@@ -1,0 +1,51 @@
+news_id,target_type,target_id,confidence,reason
+N-0001,decision,VA-LOU-D-0004,medium,"Same place + 'data center'; published 2024-01-11, 1 days from this decision (2024-01-10). Headline names no case, applicant, project or site; 2 decision(s) in the window, a person must pick the right one."
+N-0001,decision,VA-LOU-D-0018,medium,"Same place + 'data center'; published 2024-01-11, 28 days from this decision (2024-02-08). Headline names no case, applicant, project or site; 2 decision(s) in the window, a person must pick the right one."
+N-0002,decision,VA-LOU-D-0018,medium,"Same place + 'data center'; published 2024-01-28, 11 days from this decision (2024-02-08). Headline names no case, applicant, project or site; 3 decision(s) in the window, a person must pick the right one."
+N-0002,decision,VA-LOU-D-0004,medium,"Same place + 'data center'; published 2024-01-28, 18 days from this decision (2024-01-10). Headline names no case, applicant, project or site; 3 decision(s) in the window, a person must pick the right one."
+N-0002,decision,VA-LOU-D-0008,medium,"Same place + 'data center'; published 2024-01-28, 29 days from this decision (2024-02-26). Headline names no case, applicant, project or site; 3 decision(s) in the window, a person must pick the right one."
+N-0003,decision,VA-LOU-D-0005,medium,"Same place + 'data center'; published 2024-03-14, 1 days from this decision (2024-03-13). Headline names no case, applicant, project or site; 4 decision(s) in the window, a person must pick the right one."
+N-0003,decision,VA-LOU-D-0006,medium,"Same place + 'data center'; published 2024-03-14, 5 days from this decision (2024-03-19). Headline names no case, applicant, project or site; 4 decision(s) in the window, a person must pick the right one."
+N-0003,decision,VA-LOU-D-0008,medium,"Same place + 'data center'; published 2024-03-14, 17 days from this decision (2024-02-26). Headline names no case, applicant, project or site; 4 decision(s) in the window, a person must pick the right one."
+N-0003,decision,VA-LOU-D-0007,medium,"Same place + 'data center'; published 2024-03-14, 27 days from this decision (2024-04-10). Headline names no case, applicant, project or site; 4 decision(s) in the window, a person must pick the right one."
+N-0004,application,LEGI-2023-0048,high,Headline/link names Belmont Innovation Campus (project name).
+N-0004,decision,VA-LOU-D-0006,high,"Headline/link names Belmont Innovation Campus (project name); published 2024-03-20, 1 days from this decision (2024-03-19)."
+N-0005,application,LEGI-2023-0048,high,Headline/link names Belmont Innovation Campus (project name).
+N-0005,decision,VA-LOU-D-0007,high,"Headline/link names Belmont Innovation Campus (project name); published 2024-04-11, 1 days from this decision (2024-04-10)."
+N-0006,application,LEGI-2023-0048,high,Headline/link names Belmont Innovation Campus (project name).
+N-0006,decision,VA-LOU-D-0007,high,"Headline/link names Belmont Innovation Campus (project name); published 2024-04-11, 1 days from this decision (2024-04-10)."
+N-0007,place,51107,low,"Same place + 'data center' only; publication date unknown, so the 30-day decision rule could not be checked."
+N-0008,place,51107,low,"Same place + 'data center' only; publication date unknown, so the 30-day decision rule could not be checked."
+N-0009,application,LEGI-2023-0048,high,Headline/link names Belmont Innovation Campus (project name).
+N-0010,application,LEGI-2023-0048,high,Headline/link names project name 'Belmont Innovation Campus'; Belmont Innovation Campus (project name).
+N-0011,place,51107,low,"Same place + 'data center' only; publication date unknown, so the 30-day decision rule could not be checked."
+N-0012,decision,VA-LOU-D-0008,medium,"Same place + 'data center'; published 2024-02-28, 2 days from this decision (2024-02-26). Headline names no case, applicant, project or site; 4 decision(s) in the window, a person must pick the right one."
+N-0012,decision,VA-LOU-D-0005,medium,"Same place + 'data center'; published 2024-02-28, 14 days from this decision (2024-03-13). Headline names no case, applicant, project or site; 4 decision(s) in the window, a person must pick the right one."
+N-0012,decision,VA-LOU-D-0006,medium,"Same place + 'data center'; published 2024-02-28, 20 days from this decision (2024-03-19). Headline names no case, applicant, project or site; 4 decision(s) in the window, a person must pick the right one."
+N-0012,decision,VA-LOU-D-0018,medium,"Same place + 'data center'; published 2024-02-28, 20 days from this decision (2024-02-08). Headline names no case, applicant, project or site; 4 decision(s) in the window, a person must pick the right one."
+N-0013,decision,VA-LOU-D-0009,medium,"Same place + 'data center'; published 2024-05-14, 5 days from this decision (2024-05-09). Headline names no case, applicant, project or site; 1 decision(s) in the window, a person must pick the right one."
+N-0014,application,LEGI-2023-0070,high,Headline/link names project name 'Hiddenwood Assemblage'; Hiddenwood (site: Hiddenwood Lane / Hiddenwood Assemblage).
+N-0015,application,LEGI-2023-0070,high,Headline/link names Hiddenwood (site: Hiddenwood Lane / Hiddenwood Assemblage).
+N-0015,decision,VA-LOU-D-0011,high,"Headline/link names Hiddenwood (site: Hiddenwood Lane / Hiddenwood Assemblage); published 2024-09-25, 8 days from this decision (2024-09-17)."
+N-0016,application,LEGI-2023-0070,high,Headline/link names project name 'Hiddenwood Assemblage'; Hiddenwood (site: Hiddenwood Lane / Hiddenwood Assemblage).
+N-0017,application,LEGI-2023-0070,high,Headline/link names Hiddenwood (site: Hiddenwood Lane / Hiddenwood Assemblage).
+N-0017,decision,VA-LOU-D-0012,high,"Headline/link names Hiddenwood (site: Hiddenwood Lane / Hiddenwood Assemblage); published 2025-02-03, 1 days from this decision (2025-02-04)."
+N-0018,application,LEGI-2023-0070,high,Headline/link names Hiddenwood (site: Hiddenwood Lane / Hiddenwood Assemblage).
+N-0019,application,LEGI-2023-0070,high,Headline/link names Hiddenwood (site: Hiddenwood Lane / Hiddenwood Assemblage).
+N-0020,application,LEGI-2023-0070,high,Headline/link names Hiddenwood (site: Hiddenwood Lane / Hiddenwood Assemblage).
+N-0020,decision,VA-LOU-D-0015,high,"Headline/link names Hiddenwood (site: Hiddenwood Lane / Hiddenwood Assemblage); published 2025-07-30, 15 days from this decision (2025-07-15)."
+N-0021,place,51107,low,"Same place + 'data center' only; publication date unknown, so the 30-day decision rule could not be checked."
+N-0022,decision,VA-LOU-D-0018,medium,"Same place + 'data center'; published 2024-02-09, 1 days from this decision (2024-02-08). Headline names no case, applicant, project or site; 3 decision(s) in the window, a person must pick the right one."
+N-0022,decision,VA-LOU-D-0008,medium,"Same place + 'data center'; published 2024-02-09, 17 days from this decision (2024-02-26). Headline names no case, applicant, project or site; 3 decision(s) in the window, a person must pick the right one."
+N-0022,decision,VA-LOU-D-0004,medium,"Same place + 'data center'; published 2024-02-09, 30 days from this decision (2024-01-10). Headline names no case, applicant, project or site; 3 decision(s) in the window, a person must pick the right one."
+N-0023,application,LEGI-2023-0027,high,Headline/link names project name 'Innovation Gateway'.
+N-0024,place,51107,low,"Same place + 'data center' only; publication date unknown, so the 30-day decision rule could not be checked."
+N-0025,place,51107,low,"Same place + 'data center' only; publication date unknown, so the 30-day decision rule could not be checked."
+N-0026,decision,VA-LOU-D-0010,medium,"Same place + 'data center'; published 2024-07-12, 2 days from this decision (2024-07-10). Headline names no case, applicant, project or site; 2 decision(s) in the window, a person must pick the right one."
+N-0026,decision,VA-LOU-D-0019,medium,"Same place + 'data center'; published 2024-07-12, 2 days from this decision (2024-07-10). Headline names no case, applicant, project or site; 2 decision(s) in the window, a person must pick the right one."
+N-0027,place,51107,low,Same place + 'data center' only; no decision in this place within 30 days of 2024-10-23.
+N-0028,place,51107,low,"Same place + 'data center' only; publication date unknown, so the 30-day decision rule could not be checked."
+N-0029,place,51107,low,"Same place + 'data center' only; publication date unknown, so the 30-day decision rule could not be checked."
+N-0030,application,LEGI-2024-0074,high,Headline/link names Spring Valley (project and site name).
+N-0030,decision,VA-LOU-D-0020,high,"Headline/link names Spring Valley (project and site name); published 2026-07-29, 6 days from this decision (2026-07-23)."
+N-0031,place,51107,low,"Same place + 'data center' only; publication date unknown, so the 30-day decision rule could not be checked."

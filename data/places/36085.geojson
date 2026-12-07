@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[-74.174813,40.607052]},"properties":{"site_id":"NY-NYC-S-0017","site_name":null,"operator_name":null,"site_confidence":"low","dc_archetype":"unknown","footprint_area_m2":6503.1,"n_decisions":0,"place_fips":"36085"}}]}

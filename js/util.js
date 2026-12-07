@@ -81,9 +81,12 @@
     var body;
     if (v === null || !hasSource) {
       body = '<p class="m-value">' + V2.noSource() + '</p><p class="m-note small">' +
-        (v === null ? 'Not measured yet, or no source supports a value here.' : 'A value exists but its source is not recorded, so it is not shown.') + '</p>';
+        (v === null ? (isMissing(r.uncertainty_note) ? 'Not measured yet, or no source supports a value here.' : 'Why: ' + esc(r.uncertainty_note)) :
+          'A value exists but its source is not recorded, so it is not shown.') + '</p>';
     } else {
-      body = '<p class="m-value">' + v + (r.target_name ? ' <span class="muted small">to ' + esc(r.target_name) + '</span>' : '') + '</p>' +
+      var moe = isMissing(r.moe) ? (r.moe_note ? ' <span class="small muted">(' + esc(r.moe_note) + ')</span>' : '') :
+        ' <span class="small">± ' + esc(V2.fmtValue(r.moe, r.unit)) + ' <span class="muted">(90% margin of error)</span></span>';
+      body = '<p class="m-value">' + v + moe + (r.target_name ? ' <span class="muted small">to ' + esc(r.target_name) + '</span>' : '') + '</p>' +
         '<p class="m-note small"><span class="how-sure">How sure:</span> ' + (isMissing(r.uncertainty_note) ? V2.noSource() : esc(r.uncertainty_note)) + '</p>' +
         '<p class="small">' + V2.sourceLine(r) + (r.crs ? ' · measured in ' + esc(r.crs) : '') + '</p>' +
         (r.method ? '<details class="small"><summary>Method</summary><p>' + esc(r.method) + '</p></details>' : '');
@@ -128,7 +131,7 @@
     speaker_list: 'Speaker list', summary_only: 'Summary only', count_only: 'Count only', none_recorded: 'None recorded',
     power_lines: 'Power lines', energy_supply: 'Energy supply', property_values: 'Property values', tax_revenue: 'Tax revenue',
     historic_rural_character: 'Historic / rural character', process_transparency: 'Process transparency',
-    auto_checked: 'Automatically checked', human_verified: 'Verified by a person', independent_city: 'Independent city',
+    auto_checked: 'Automatically checked', borough: 'Borough', other: 'Other', human_verified: 'Verified by a person', independent_city: 'Independent city',
     osm: 'OpenStreetMap', epa_echo: 'EPA ECHO', overture_buildings: 'Overture Maps buildings', overture_places: 'Overture Maps places',
     osm_data_center_building: 'OpenStreetMap data center building'
   };

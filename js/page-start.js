@@ -37,7 +37,8 @@
         index = [];
         all.forEach(function (s) {
           if (!s.state) return;
-          s.state.places.forEach(function (p) {
+          (s.state.groups || []).concat(s.state.places).forEach(function (p) {
+            if (!p.place_file) return;   // no site found there, so no place page
             index.push({ kind: 'Place', name: p.place_name, sub: s.state.state_name + ' · ' + V2.plural(p.n_sites, 'site'),
               href: V2.href('place/' + p.place_fips) });
           });

@@ -35,6 +35,27 @@
       cells.map(function (c) { return '<td>' + (V2.isMissing(c[1]) ? '<span class="missing">Not recorded</span>' : esc(c[1])) + '</td>'; }).join('') + '</tr></table>';
   }
 
+  /* Land cover year by year (Annual NLCD): a small table; years without a value say why. */
+  function landCoverHtml(lc) {
+    if (!lc || !(lc.rows || []).length) return '<h4>Land cover over time</h4><p>' + V2.noSource() + '</p>';
+    var any = lc.rows.some(function (r) { return !V2.isMissing(r.developed_pct) || !V2.isMissing(r.impervious_pct); });
+    var hasSrc = V2.safeUrl(lc.source_url) || !V2.isMissing(lc.source_label);
+    if (!any || !hasSrc) {
+      var why = (lc.rows.filter(function (r) { return r.note; })[0] || {}).note;
+      return '<h4>' + esc(lc.label) + '</h4><p>' + V2.noSource() + (why ? ' <span class="small muted">Why: ' + esc(why) + '</span>' : '') + '</p>';
+    }
+    var cell = function (v) { return V2.isMissing(v) ? V2.noSource() : esc(V2.fmt(v, 1)) + '%'; };
+    return '<h4>' + esc(lc.label) + '</h4><div class="table-wrap"><table class="data"><caption class="visually-hidden">' + esc(lc.label) + '</caption>' +
+      '<thead><tr><th scope="col">Year</th><th scope="col" class="num">Developed land</th><th scope="col" class="num">Mean impervious surface</th></tr></thead><tbody>' +
+      lc.rows.map(function (r) {
+        return '<tr><th scope="row">' + esc(r.year) + '</th><td class="num">' + cell(r.developed_pct) + '</td><td class="num">' + cell(r.impervious_pct) +
+          (r.note && (V2.isMissing(r.developed_pct) || V2.isMissing(r.impervious_pct)) ? '<br><span class="small muted">' + esc(r.note) + '</span>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+      '<p class="m-note small"><span class="how-sure">How sure:</span> ' + (V2.isMissing(lc.uncertainty_note) ? V2.noSource() : esc(lc.uncertainty_note)) + '</p>' +
+      '<p class="small">' + V2.sourceLine(lc) + (lc.crs ? ' · measured in ' + esc(lc.crs) : '') + '</p>' +
+      (lc.method ? '<details class="small"><summary>Method</summary><p>' + esc(lc.method) + '</p></details>' : '');
+  }
+
   V2.renderSite = function (main, core, id, params) {
     main.innerHTML = '<p class="muted">Loading…</p>';
     return Promise.all([V2.loadSite(id)]).then(function (r) {
@@ -130,6 +151,7 @@
         var html = '<p class="muted">' + esc(V2.LENSES.filter(function (l) { return l[0] === lens; })[0][2]) + '</p>' +
           ('land water energy community'.indexOf(lens) >= 0 ? '<p><button type="button" class="show-on-map" data-lens="' + lens + '">Show ' + esc(lens) + ' layers on the map</button></p>' : '') +
           (rows.length ? '<ul class="measures">' + rows.map(function (c) { return '<li>' + V2.measure(c) + '</li>'; }).join('') + '</ul>' : '<p>' + V2.noSource() + '</p>');
+        if (lens === 'land') html += landCoverHtml(d.land_cover);
         if (lens === 'water') {
           var tn = '<h4>What this type of facility typically involves</h4>';
           if (isUnknown) tn += '<p>The type of this site is unknown, so no typical note applies. ' + ((s.other_tags || []).indexOf('crypto_mining') >= 0 ? 'Cryptocurrency mining is not one of the six archetypes.' : '') + '</p>';
@@ -162,6 +184,8 @@
       var howHtml = '<p>' + V2.verification(s.verification_status, s.coded_by) + '</p>' +
         '<dl class="facts"><dt>Site record</dt><dd>' + V2.sourceLine(s) + '</dd>' +
         '<dt>Site confidence</dt><dd>' + V2.confidence(s.site_confidence) + '. High means several independent open sources found the site in the same place; low means only one did, and it may not be a data center.</dd>' +
+        '<dt>What we collected in ' + esc(s.place_name) + '</dt><dd>' + V2.show(d.coverage && d.coverage.what_we_have) + '</dd>' +
+        '<dt>What we don’t have</dt><dd>' + V2.show(d.coverage && d.coverage.what_we_dont) + '</dd>' +
         '<dt>Measured in</dt><dd>' + V2.show(s.measure_crs) + ' (a flat grid in metres; see <a href="' + V2.href('methods', { s: 'measuring' }) + '">Methods</a>)</dd>' +
         '<dt>Notes</dt><dd>' + V2.show(s.notes) + '</dd></dl>' +
         '<h4>Sources that found this site</h4>' + ((d.evidence || []).length ? '<ul>' + d.evidence.map(function (e) {

@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[-78.525948,38.023538]},"properties":{"site_id":"VA-003-S-0001","site_name":"Fontaine Data Center Distribution Pipe Project","operator_name":null,"site_confidence":"low","dc_archetype":"unknown","footprint_area_m2":null,"n_decisions":0,"place_fips":"51003"}}]}

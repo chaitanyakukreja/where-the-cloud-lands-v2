@@ -149,6 +149,7 @@ blockquote.source-quote { margin: .35rem 0; padding: .25rem 0 .25rem .9rem; bord
 
 /* ---- Site page ---- */
 .site-layout { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 0 2.5rem; align-items: start; }
+.site-body, .facts dd, .m-note, .source-line { overflow-wrap: anywhere; }
 .jump { position: sticky; top: 0; padding-top: 1rem; max-height: 100vh; overflow-y: auto; }
 .jump-title { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); margin: 0 0 .3rem; }
 .jump ul { list-style: none; margin: 0; padding: 0; border-left: 1px solid var(--border); }
@@ -247,7 +248,7 @@ main.main-full { max-width: none; padding-bottom: .5rem; }
   .draft-banner, .sample-banner { padding: .5rem 1rem; }
   .main-nav ul { gap: 0 1.1rem; }
   .two-col, .two-col.wide-left { grid-template-columns: 1fr; }
-  .site-layout { grid-template-columns: 1fr; }
+  .site-layout { grid-template-columns: minmax(0, 1fr); }
   /* Jump menu becomes a sticky, sideways-scrolling bar at the top. */
   .jump { top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--border); padding: .25rem 0; max-height: none; overflow-x: auto; margin: 0 -1rem; }
   .jump-title { display: none; }

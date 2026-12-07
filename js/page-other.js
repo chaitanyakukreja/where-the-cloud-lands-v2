@@ -11,7 +11,9 @@
       var places = [];
       all.forEach(function (s) {
         if (!s.state) return;
-        s.state.places.forEach(function (p) { places.push(Object.assign({ state_name: s.state.state_name, state_abbr: s.state.state_abbr }, p)); });
+        (s.state.groups || []).concat(s.state.places).forEach(function (p) {
+          if (p.place_file) places.push(Object.assign({ state_name: s.state.state_name, state_abbr: s.state.state_abbr }, p));
+        });
       });
       var byFips = {};
       places.forEach(function (p) { byFips[p.place_fips] = p; });
@@ -25,10 +27,14 @@
           '</select></label>';
       }
       var cols = picked.filter(Boolean).map(function (f) { return byFips[f]; });
+      var numOr = function (v, digits, unit) { return V2.isMissing(v) ? V2.noSource() : esc(unit ? V2.fmtValue(v, unit) : V2.fmt(v, digits)); };
       var rowsDef = [
         ['State', function (p) { return esc(p.state_name); }],
         ['Local records', function (p) { return V2.badge(p.coverage && p.coverage.badge); }],
         ['Mapped sites', function (p) { return V2.fmt(p.n_sites); }],
+        ['Sites per 1,000 km²', function (p) { return numOr(p.density_per_1000km2, 1) + (V2.isMissing(p.area_km2) ? '' : '<br><span class="small muted">area ' + esc(V2.fmt(p.area_km2)) + ' km²</span>'); }],
+        ['Median building footprint per site', function (p) { return numOr(p.median_footprint_area_m2, 0, 'm2') + (p.n_with_footprint ? '<br><span class="small muted">over ' + V2.plural(p.n_with_footprint, 'site') + ' with outlines</span>' : ''); }],
+        ['Median distance to the nearest mapped substation', function (p) { return numOr(p.median_substation_m, 0, 'm') + (p.n_with_substation ? '<br><span class="small muted">over ' + V2.plural(p.n_with_substation, 'site') + '</span>' : ''); }],
         ['High / medium / low confidence', function (p) { var c = p.n_sites_by_confidence || {}; return V2.fmt(c.high || 0) + ' / ' + V2.fmt(c.medium || 0) + ' / ' + V2.fmt(c.low || 0); }],
         ['Building footprint of mapped sites', function (p) { return V2.isMissing(p.footprint_area_m2_total) ? V2.noSource() : esc(V2.fmtValue(p.footprint_area_m2_total, 'm2')) + (p.footprint_area_note ? '<br><span class="small muted">' + esc(p.footprint_area_note) + '</span>' : ''); }],
         ['Local decisions coded', function (p) { return p.coverage && p.coverage.badge === 'decisions_coded' ? V2.fmt(p.n_decisions) : '<span class="missing">Not collected yet</span>'; }],
@@ -40,17 +46,18 @@
         cols.map(function (p) { return '<th scope="col"><a href="' + V2.href('place/' + p.place_fips) + '">' + esc(p.place_name) + '</a></th>'; }).join('') + '</tr></thead><tbody>' +
         rowsDef.map(function (r) { return '<tr><th scope="row">' + esc(r[0]) + '</th>' + cols.map(function (p) { return '<td>' + r[1](p) + '</td>'; }).join('') + '</tr>'; }).join('') +
         '</tbody></table></div>' : '<p class="missing">Choose at least one place.</p>';
+      var srcNote = '<p class="small muted">Sources: ' + esc((all[0] && all[0].state && all[0].state.stats_source) || 'not recorded') + ' Medians use only sites that have the number; “No source” means no site in the place has it (for New York, OpenStreetMap power data is missing).</p>';
 
-      var stateTable = '<div class="table-wrap"><table class="data"><caption class="visually-hidden">States side by side</caption><thead><tr><th scope="col">State</th><th scope="col" class="num">Mapped sites</th><th scope="col" class="num">Places with sites</th><th scope="col" class="num">Places with coded decisions</th><th scope="col">Statewide site search</th><th scope="col">Grid operator</th></tr></thead><tbody>' +
+      var stateTable = '<div class="table-wrap"><table class="data"><caption class="visually-hidden">States side by side</caption><thead><tr><th scope="col">State</th><th scope="col" class="num">Mapped sites</th><th scope="col" class="num">Sites per 1,000 km²</th><th scope="col" class="num">Median footprint</th><th scope="col" class="num">Median distance to substation</th><th scope="col" class="num">Places with sites</th><th scope="col" class="num">Places with coded decisions</th><th scope="col">Statewide site search</th><th scope="col">Grid operator</th></tr></thead><tbody>' +
         core.regions.map(function (r) {
-          return '<tr><th scope="row"><a href="' + V2.href('state/' + r.state_abbr) + '">' + esc(r.state_name) + '</a></th><td class="num">' + V2.fmt(r.n_sites) + '</td><td class="num">' + V2.fmt(r.n_places_with_sites) + '</td><td class="num">' + V2.fmt(r.n_places_coded) + '</td>' +
+          return '<tr><th scope="row"><a href="' + V2.href('state/' + r.state_abbr) + '">' + esc(r.state_name) + '</a></th><td class="num">' + V2.fmt(r.n_sites) + '</td><td class="num">' + numOr((r.stats || {}).density_per_1000km2, 2) + '</td><td class="num">' + numOr((r.stats || {}).median_footprint_area_m2, 0, 'm2') + '</td><td class="num">' + numOr((r.stats || {}).median_substation_m, 0, 'm') + '</td><td class="num">' + V2.fmt(r.n_places_with_sites) + '</td><td class="num">' + V2.fmt(r.n_places_coded) + '</td>' +
             '<td>' + esc({ done: 'Done', partial: 'Partly done', not_started: 'Not started' }[r.phase_a_status] || V2.MISSING) + (r.phase_a_note ? '<br><span class="small muted">' + esc(r.phase_a_note) + '</span>' : '') + '</td><td>' + V2.show(r.grid_operator) + '</td></tr>';
         }).join('') + '</tbody></table></div>';
 
       main.innerHTML = V2.breadcrumb([['Start', V2.href('')], ['Compare']]) + '<h1>Compare places and states</h1>' +
         '<p class="lead">Numbers are only comparable where we collected the same things. Check the “Local records” row first: ' + esc(V2.COVERAGE_SENTENCE) + '</p>' +
-        '<h2>Places side by side</h2><div class="filters">' + [0, 1, 2].map(select).join('') + '</div>' + placeTable +
-        '<h2>States side by side</h2><p class="small muted">State totals depend on how far the statewide site search has got.</p>' + stateTable;
+        '<h2>Places side by side</h2><div class="filters">' + [0, 1, 2].map(select).join('') + '</div>' + placeTable + srcNote +
+        '<h2>States side by side</h2><p class="small muted">State totals depend on how far the statewide site search has got.</p>' + stateTable + srcNote;
 
       Array.prototype.forEach.call(main.querySelectorAll('select[data-i]'), function (sel) {
         sel.addEventListener('change', function () {
@@ -83,7 +90,7 @@
       '<section id="sec-types" tabindex="-1"><h2>The six types (archetypes)</h2><p>' + esc(a.framing || '') + ' A site gets a type only from evidence: the operator named in a source, the operator’s own description, or county documents and permits. Size is a weak hint only. Without evidence the type is <strong>Unknown</strong>. Cryptocurrency mining sites are labelled “not one of the six archetypes”.</p>' + types +
       '<p class="small muted">The water column describes each type in general; it is never a measurement of a particular site. Where no source has been opened for a statement, it shows “No source”.</p></section>' +
       '<section id="sec-coverage" tabindex="-1"><h2>What we collected where</h2>' + V2.coverageLegend() + '</section>' +
-      '<section id="sec-measuring" tabindex="-1"><h2>Measuring</h2><p>Maps on the web use longitude and latitude, which cannot be measured in metres directly. Each measured number says which flat grid (projection) it was measured in. The Loudoun pilot measured everything in UTM zone 18N (EPSG:32618). Version 2 will measure areas in an equal-area grid for both states (EPSG:5070) and distances in each site’s own UTM zone.</p>' +
+      '<section id="sec-measuring" tabindex="-1"><h2>Measuring</h2><p>Maps on the web use longitude and latitude, which cannot be measured in metres directly. Each measured number says which flat grid (projection) it was measured in. The Loudoun pilot measured everything in UTM zone 18N (EPSG:32618). The statewide sites (version 2) are measured with areas in an equal-area grid for both states (EPSG:5070) and distances in each site’s own UTM zone (EPSG:32617, 32618 or 32619). County areas for “sites per 1,000 km²” are measured in EPSG:5070 from the Census TIGER/Line 2020 outlines.</p>' +
       '<p>Distances are straight lines from the site’s buildings (or its point, when no buildings were matched) to the nearest mapped feature, rounded to 10 m. A short distance to a power line does not mean the site is connected to it.</p></section>' +
       '<section id="sec-sources-rule" tabindex="-1"><h2>“No source” and “how sure”</h2><p>Every number shows its source and a short note on how sure we are. When we have no source for something, the page says <strong>No source</strong> instead of showing a number or a claim (decision D-42). We never fill gaps with estimates.</p></section>' +
       '<section id="sec-news" tabindex="-1"><h2>News</h2><p>News is shown in its own box, labelled “News coverage, not an official record”. We store only the headline, outlet, date, link and a one-sentence summary we wrote ourselves. Each match has a confidence: high (names the case, project or site), medium (same place, mentions data centers, within 30 days of a decision) or low (same place and data centers only; shown only on the place page).</p></section>' +
