@@ -140,6 +140,7 @@ nav.top a.on{opacity:1;color:var(--v);font-weight:600}
 <span><i style="background:rgba(87,6,140,.25);border:2px solid var(--v);border-radius:3px"></i>Its building</span>
 <span><i style="border:2px dashed var(--v)"></i>500 m around it</span>
 <span><i style="background:var(--orange)"></i>Nearest substation</span>
+<span><i style="background:var(--orange);opacity:.6;border-radius:3px"></i>Approximate area (no building yet)</span>
 </div>
 </div>
 <aside class="panel" id="panel" aria-live="polite">
@@ -164,7 +165,7 @@ const num = n => Number(n).toLocaleString('en-US');
 const dist = m => m == null ? null : (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DEFAULT = 'VA-LOU-S-0228';
-const DATA_V = '49';   // bump when the data files change, so browsers fetch fresh copies
+const DATA_V = '50';   // bump when the data files change, so browsers fetch fresh copies
 const FIELD = 5351;   // one American football field with end zones, 360 x 160 ft, in m²
 let IDX = [], map, ready = false, current = null;
 
@@ -194,7 +195,7 @@ function initMap() {
   map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
   map.on('load', () => {
     $('#maploading')?.remove();
-    map.addSource('sites', {type: 'geojson', data: {type: 'FeatureCollection', features: IDX.map((s, i) => ({type: 'Feature', id: i, properties: {id: s.id}, geometry: {type: 'Point', coordinates: [s.lon, s.lat]}}))}});
+    map.addSource('sites', {type: 'geojson', data: {type: 'FeatureCollection', features: IDX.map((s, i) => ({type: 'Feature', id: i, properties: {id: s.id, area: s.confidence === 'approximate'}, geometry: {type: 'Point', coordinates: [s.lon, s.lat]}}))}});
     for (const id of ['ring', 'foot', 'grid']) map.addSource(id, {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
     map.addLayer({id: 'ring-fill', type: 'fill', source: 'ring', paint: {'fill-color': '#57068C', 'fill-opacity': .05}});
     map.addLayer({id: 'ring', type: 'line', source: 'ring', paint: {'line-color': '#57068C', 'line-width': 2, 'line-dasharray': [2, 2]}});
@@ -204,7 +205,7 @@ function initMap() {
     map.addLayer({id: 'grid-pt', type: 'circle', source: 'grid', filter: ['==', '$type', 'Point'], paint: {'circle-color': '#d4641c', 'circle-radius': 7, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2}});
     const sel = ['boolean', ['feature-state', 'sel'], false];
     map.addLayer({id: 'sites', type: 'circle', source: 'sites', paint: {
-      'circle-color': '#57068C', 'circle-opacity': ['case', sel, 1, .72],
+      'circle-color': ['case', ['get', 'area'], '#d4641c', '#57068C'], 'circle-opacity': ['case', sel, 1, .72],
       'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, ['case', sel, 7, 3], 12, ['case', sel, 11, 6], 16, ['case', sel, 10, 7]],
       'circle-stroke-color': '#fff', 'circle-stroke-width': ['case', sel, 3, 1]}});
     map.on('click', 'sites', e => open(e.features[0].properties.id));
@@ -222,7 +223,7 @@ function circle([lon, lat], r) {
 function drawSite(S) {
   if (!ready) return;
   IDX.forEach((s, i) => map.setFeatureState({source: 'sites', id: i}, {sel: s.id === S.id}));
-  const c = [S.lon, S.lat], ring = circle(c, 500);
+  const c = [S.lon, S.lat], ring = S.kind === 'area' ? S.area.ring : circle(c, 500);
   map.getSource('ring').setData({type: 'Feature', geometry: {type: 'Polygon', coordinates: [ring]}, properties: {}});
   map.getSource('foot').setData({type: 'FeatureCollection', features: S.footprints.map(g => ({type: 'Feature', geometry: g, properties: {}}))});
   const sub = S.energy.find(e => e.label === 'Nearest substation' && e.target_lonlat);
@@ -230,7 +231,7 @@ function drawSite(S) {
     {type: 'Feature', geometry: {type: 'LineString', coordinates: [c, sub.target_lonlat]}, properties: {}},
     {type: 'Feature', geometry: {type: 'Point', coordinates: sub.target_lonlat}, properties: {}}] : []});
   const b = new maplibregl.LngLatBounds(c, c);
-  circle(c, 650).forEach(p => b.extend(p));
+  (S.kind === 'area' ? S.area.ring : circle(c, 650)).forEach(p => b.extend(p));
   if (sub) b.extend(sub.target_lonlat);
   map.fitBounds(b, {padding: 40, maxZoom: 16, duration: reduce ? 0 : 1600});
 }
@@ -312,7 +313,15 @@ function render(S) {
   $('#toc').innerHTML = toc.map(([k, t]) => `<a href="#s-${k}" data-s="${k}">${t}</a>`).join('');
 
   const html = [];
-  html.push(`<div class="hero rise"><h2>${esc(S.name || 'Unnamed site')}</h2>
+  if (S.kind === 'area') {
+    html.push(`<div class="hero rise" style="border:2px dashed var(--orange)"><h2>${esc(S.name)}</h2>
+<p class="where">Loudoun County, Virginia · applicant ${esc(S.case.applicant)} · ${S.case.acres} acres</p>
+<p class="ans none" style="margin-top:12px">Exact location not found. The dashed shape is a rough search area.</p>
+<p class="empty">${esc(S.area.why)} The county describes the land as: “${esc(S.area.description)}” (${esc(S.area.description_source)}). We drew the shape through the points below; Belmont’s ${S.case.acres} acres lie somewhere inside it. It is <b>not</b> linked to any mapped building.</p>
+<ul class="src" style="padding-left:18px">${S.area.corners.map(c => `<li>${c.lonlat[1].toFixed(4)}, ${c.lonlat[0].toFixed(4)} · ${esc(c.source)}</li>`).join('')}</ul>
+<div class="claim"><div class="ev"><b>What we measured</b>nothing yet: land, grid and neighbours need the exact land</div><div class="pr"><b>What was promised</b>${S.promises.length} commitments by the builder in the approval</div></div></div>`);
+  }
+  if (S.kind !== 'area') html.push(`<div class="hero rise"><h2>${esc(S.name || 'Unnamed site')}</h2>
 <p class="where">${esc(S.place)}, ${esc(S.state)}${S.operator && S.operator !== S.name ? ` · run by ${esc(S.operator)}` : ''}${S.name ? '' : ' · no name in the sources'}</p>
 <div class="pips">${nOpen ? [1, 2, 3].map(i => `<i class="${i <= nOpen ? 'on' : ''}"></i>`).join('') : '<i class="on"></i>'}<span>${conf}</span></div>
 <div class="glance">
@@ -326,8 +335,8 @@ function render(S) {
   // 1 where + zoning
   html.push(sec('where', 'where', '1 · Where it is', 'location and zoning',
     `<p class="ans">${esc(S.place)}, ${esc(S.state)}</p>` +
-    row('Coordinates', `${S.lat.toFixed(4)}, ${S.lon.toFixed(4)}`) +
-    (Z ? row('Zoning district', `${esc(Z.district)}`, Z.description) : row('Zoning district', 'No source', 'Zoning collected for Loudoun County and New York City only.', true)) +
+    row(S.kind === 'area' ? 'Centre of the rough area' : 'Coordinates', `${S.lat.toFixed(4)}, ${S.lon.toFixed(4)}`, S.kind === 'area' ? 'Not the building location' : '') +
+    (Z ? row('Zoning district', `${esc(Z.district)}`, Z.description) : row('Zoning district', 'No source', S.kind === 'area' ? 'Needs the exact land.' : 'Zoning collected for Loudoun County and New York City only.', true)) +
     (Z && Z.nearest_residential_zone_m != null && Z.group !== 'residential' ? row('Nearest home zone', dist(Z.nearest_residential_zone_m), `District ${Z.nearest_residential_zone}`) : '') +
     mean(`Zoning is the local rulebook for what may be built on each piece of land. ${Z ? `Here it is ${ZONE_MEAN[Z.group] || 'a local zoning district'}.` : ''}`)));
 
