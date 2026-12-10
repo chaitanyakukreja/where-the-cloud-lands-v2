@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every data center site</title>
+<meta name="claude:search" content="An interactive map of 483 data center sites in Virginia and New York. Click a dot to see one site's building outline, a 500 m ring, the nearest substation, and a simple fact sheet: how the land changed since 1985, power, neighbours, and any public votes with quotes. Search by name or county.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
+<style>
+/* VOICE everyday tool for neighbours: calm, plain, one site at a time
+   IDEA a fact sheet pinned beside the map, like a property listing for a building
+   PICTURE the live map: the site's building outline, its 500 m ring and a line to the nearest substation
+   COLOUR white ground, near-black ink, NYU violet #57068C for sites, orange for the grid
+   TYPE Inter Tight headings + Inter text
+   LAYOUT laptop: map left, fact sheet right, one screen; phone: map on top, fact sheet below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0714);--ink:light-dark(#1d1d1f,#f5f2f7);--soft:light-dark(#6e6873,#b9b0c0);--line:light-dark(#e9e4ed,#2c2233);--panel:light-dark(#f6f3f8,#1a1020);--v:#57068C;--v2:light-dark(#57068C,#c39ae6);--vl:#a578c8;--sand:#cdbb7a;--orange:#d4641c;--good:light-dark(#2f6b47,#7cc49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;overflow-x:clip}
+h1,h2,h3{font-family:'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.1}
+a{color:var(--v2)}
+nav.top{flex:none;border-bottom:1px solid var(--line);background:var(--bg)}
+nav.top .in{display:flex;align-items:center;gap:20px;height:52px;padding:0 max(2vw,16px);overflow-x:auto}
+nav.top .brand{font-weight:600;margin-right:auto;white-space:nowrap;color:var(--ink);text-decoration:none}
+nav.top a{color:var(--ink);text-decoration:none;font-size:14px;white-space:nowrap;opacity:.8}
+nav.top a.on{opacity:1;color:var(--v2);font-weight:600}
+.app{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,440px);min-height:0}
+#map{position:relative;min-height:0}
+.panel{overflow-y:auto;border-left:1px solid var(--line);padding:20px 24px 40px}
+.find{position:relative}
+.find input{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+.find input:focus{outline:none;border-color:var(--v)}
+.results{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgb(0 0 0/.14);z-index:10;overflow:hidden}
+.results button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);font:15px Inter,sans-serif;padding:10px 14px;cursor:pointer}
+.results button:hover,.results button:focus{background:var(--panel);outline:none}
+.results small{color:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips button{border:0;border-radius:999px;padding:8px 14px;background:var(--panel);color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
+.chips button:hover{color:var(--v2)}
+.head{margin-top:24px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.head h2{font-size:30px}
+.head .where{color:var(--soft);margin-top:6px}
+.pips{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:14px;color:var(--soft)}
+.pips i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.pips i.on{background:var(--v)}
+.pips span{margin-left:6px}
+.sec{padding:20px 0;border-bottom:1px solid var(--line)}
+.sec h3{font-size:18px;margin-bottom:12px}
+.land{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:16px;align-items:center}
+.land .big{font:700 34px/1 'Inter Tight',Inter,sans-serif;color:var(--v2);white-space:nowrap}
+.land .big small{font:500 14px Inter;color:var(--soft);display:block;margin-top:6px}
+.spark{height:64px}
+.spark svg{width:100%;height:100%;display:block}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:4px 12px;padding:8px 0}
+.row+.row{border-top:1px dashed var(--line)}
+.row .k{font-size:15px}
+.row .v{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.row .t{grid-column:1/-1;font-size:13px;color:var(--soft);margin-top:-2px}
+.row .v.txt{white-space:normal;max-width:220px}
+.row .v.none{font-weight:500;color:var(--soft)}
+.vote{padding:12px 0}
+.vote+.vote{border-top:1px dashed var(--line)}
+.vote .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.pill{border-radius:999px;padding:3px 10px;font-weight:600;font-size:13px;color:#fff;background:#8a8a8a}
+.pill.yes{background:var(--v)}.pill.no{background:var(--orange)}
+.vote .sum{margin-top:6px;font-size:15px}
+.vote q{display:block;margin-top:6px;font-size:13px;color:var(--soft);font-style:italic}
+.vote a{font-size:13px}
+.empty{font-size:15px;color:var(--soft)}
+.src{font-size:13px;color:var(--soft)}
+.src li{margin-bottom:6px;overflow-wrap:anywhere}
+.src ul{padding-left:18px;margin:6px 0 0}
+.key{position:absolute;left:12px;bottom:12px;z-index:2;background:color-mix(in srgb,var(--bg) 92%,transparent);border-radius:12px;padding:10px 12px;font-size:13px;display:grid;gap:4px;box-shadow:0 4px 16px rgb(0 0 0/.12)}
+.key span{display:flex;align-items:center;gap:8px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:50%}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-size:14px}
+@media(max-width:860px){
+ body{display:block;height:auto}
+ .app{display:block}
+ #map{height:52svh}
+ .key{top:10px;bottom:auto;grid-template-columns:repeat(2,max-content);gap:4px 12px;padding:8px 10px;font-size:12px}
+ .panel{border-left:0;padding:16px max(4vw,16px) 40px;overflow:visible}
+ nav.top .brand{display:none}
+}
+</style>
+</head>
+<body>
+<nav class="top"><div class="in">
+<a class="brand" href="index.html">Where the cloud lands</a>
+<a href="index.html">The story</a><a class="on" href="sites.html">Every site</a><a href="tech.html">How it was built</a>
+</div></nav>
+<div class="app">
+<div id="map" role="region" aria-label="Map of data center sites. Click a dot to open its fact sheet.">
+<p class="loading" id="maploading">Loading map…</p>
+<div class="key" aria-hidden="true">
+<span><i style="background:var(--v)"></i>Data center site</span>
+<span><i style="background:rgba(87,6,140,.25);border:2px solid var(--v);border-radius:3px"></i>Its building</span>
+<span><i style="border:2px dashed var(--v)"></i>500 m around it</span>
+<span><i style="background:var(--orange)"></i>Nearest substation</span>
+</div>
+</div>
+<aside class="panel" aria-live="polite">
+<div class="find">
+<label for="q" class="src" style="display:block;margin-bottom:6px">Find a site by name or county</label>
+<input id="q" type="search" placeholder="e.g. Vantage, Loudoun, Manhattan" autocomplete="off">
+<div class="results" id="results" hidden></div>
+</div>
+<div class="chips">
+<button data-go="ashburn">Ashburn, VA</button><button data-go="nyc">New York City</button><button data-go="votes">Sites with public votes</button><button data-go="all">All sites</button>
+</div>
+<div id="sheet"><p class="note">Loading the site…</p></div>
+</aside>
+</div>
+<script src="vendor/maplibre/maplibre-gl.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => Number(n).toLocaleString('en-US');
+const dist = m => m == null ? null : (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
+const DEFAULT = 'VA-LOU-S-0128';
+let IDX = [], map, ready = false, current = null;
+
+fetch('data/sites_index.json').then(r => r.json()).then(d => {
+  IDX = d.rows.map(r => Object.fromEntries(d.fields.map((f, i) => [f, r[i]])));
+  initMap();
+  open(location.hash.slice(1) || DEFAULT, false);
+}).catch(e => { $('#sheet').innerHTML = '<p class="empty">The site list could not be loaded.</p>'; console.error(e); });
+
+/* ---------- map ---------- */
+function initMap() {
+  map = new maplibregl.Map({container: 'map', style: 'https://tiles.openfreemap.org/styles/positron',
+    center: [-77.45, 39.0], zoom: 9, attributionControl: {compact: true}});
+  map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
+  map.on('load', () => {
+    $('#maploading')?.remove();
+    map.addSource('sites', {type: 'geojson', data: {type: 'FeatureCollection', features: IDX.map(s => ({type: 'Feature', id: IDX.indexOf(s),
+      properties: {id: s.id}, geometry: {type: 'Point', coordinates: [s.lon, s.lat]}}))}});
+    for (const id of ['ring', 'foot', 'grid']) map.addSource(id, {type: 'geojson', data: {type: 'FeatureCollection', features: []}});
+    map.addLayer({id: 'ring', type: 'line', source: 'ring', paint: {'line-color': '#57068C', 'line-width': 2, 'line-dasharray': [2, 2]}});
+    map.addLayer({id: 'foot-fill', type: 'fill', source: 'foot', paint: {'fill-color': '#57068C', 'fill-opacity': .25}});
+    map.addLayer({id: 'foot-line', type: 'line', source: 'foot', paint: {'line-color': '#57068C', 'line-width': 2}});
+    map.addLayer({id: 'grid-line', type: 'line', source: 'grid', filter: ['==', '$type', 'LineString'], paint: {'line-color': '#d4641c', 'line-width': 2, 'line-dasharray': [1, 1.5]}});
+    map.addLayer({id: 'grid-pt', type: 'circle', source: 'grid', filter: ['==', '$type', 'Point'], paint: {'circle-color': '#d4641c', 'circle-radius': 7, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2}});
+    map.addLayer({id: 'sites', type: 'circle', source: 'sites', paint: {
+      'circle-color': '#57068C', 'circle-opacity': ['case', ['boolean', ['feature-state', 'sel'], false], 1, .75],
+      'circle-radius': ['interpolate', ['linear'], ['zoom'], 5, ['case', ['boolean', ['feature-state', 'sel'], false], 7, 3], 12, ['case', ['boolean', ['feature-state', 'sel'], false], 11, 6], 16, ['case', ['boolean', ['feature-state', 'sel'], false], 9, 7]],
+      'circle-stroke-color': '#fff', 'circle-stroke-width': ['case', ['boolean', ['feature-state', 'sel'], false], 3, 1]}});
+    map.on('click', 'sites', e => open(e.features[0].properties.id));
+    map.on('mouseenter', 'sites', () => map.getCanvas().style.cursor = 'pointer');
+    map.on('mouseleave', 'sites', () => map.getCanvas().style.cursor = '');
+    ready = true;
+    if (current) drawSite(current);
+  });
+}
+function circle([lon, lat], r) {
+  const pts = [], k = Math.cos(lat * Math.PI / 180);
+  for (let i = 0; i <= 64; i++) { const a = i / 64 * 2 * Math.PI; pts.push([lon + r * Math.cos(a) / (111320 * k), lat + r * Math.sin(a) / 111320]); }
+  return {type: 'Feature', geometry: {type: 'LineString', coordinates: pts}, properties: {}};
+}
+function drawSite(S) {
+  if (!ready) return;
+  IDX.forEach((s, i) => map.setFeatureState({source: 'sites', id: i}, {sel: s.id === S.id}));
+  const c = [S.lon, S.lat];
+  map.getSource('ring').setData({type: 'FeatureCollection', features: [circle(c, 500)]});
+  map.getSource('foot').setData({type: 'FeatureCollection', features: S.footprints.map(g => ({type: 'Feature', geometry: g, properties: {}}))});
+  const sub = S.energy.find(e => e.label === 'Nearest substation' && e.target_lonlat);
+  map.getSource('grid').setData({type: 'FeatureCollection', features: sub ? [
+    {type: 'Feature', geometry: {type: 'LineString', coordinates: [c, sub.target_lonlat]}, properties: {}},
+    {type: 'Feature', geometry: {type: 'Point', coordinates: sub.target_lonlat}, properties: {}}] : []});
+  const b = new maplibregl.LngLatBounds(c, c);
+  circle(c, 650).geometry.coordinates.forEach(p => b.extend(p));
+  if (sub) b.extend(sub.target_lonlat);
+  map.fitBounds(b, {padding: 40, maxZoom: 16, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1600});
+}
+function showMany(list) {
+  if (!ready || !list.length) return;
+  const b = new maplibregl.LngLatBounds([list[0].lon, list[0].lat], [list[0].lon, list[0].lat]);
+  list.forEach(s => b.extend([s.lon, s.lat]));
+  map.fitBounds(b, {padding: 50, maxZoom: 13, duration: 1400});
+}
+
+/* ---------- search + chips ---------- */
+const q = $('#q'), res = $('#results');
+const BORO = {'New York County': 'Manhattan New York City NYC', 'Kings County': 'Brooklyn New York City NYC', 'Queens County': 'Queens New York City NYC', 'Bronx County': 'Bronx New York City NYC', 'Richmond County': 'Staten Island New York City NYC', 'Loudoun County': 'Ashburn Sterling'};
+q.addEventListener('input', () => {
+  const t = q.value.trim().toLowerCase();
+  if (t.length < 2) { res.hidden = true; return; }
+  const hits = IDX.filter(s => (s.name + ' ' + s.place + ' ' + (BORO[s.place] || '') + ' ' + s.st + ' ' + s.id).toLowerCase().includes(t)).slice(0, 8);
+  res.innerHTML = hits.length ? hits.map(s => `<button data-id="${esc(s.id)}">${esc(s.name || 'Unnamed site')} <small>· ${esc(BORO[s.place] ? BORO[s.place].split(' ')[0] + ', ' : '')}${esc(s.place)}, ${esc(s.st)}</small></button>`).join('')
+    : '<p class="empty" style="padding:10px 14px">No site matches.</p>';
+  res.hidden = false;
+});
+res.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { res.hidden = true; q.value = ''; open(b.dataset.id); } });
+document.addEventListener('click', e => { if (!e.target.closest('.find')) res.hidden = true; });
+const NYC = ['New York County', 'Kings County', 'Queens County', 'Bronx County', 'Richmond County'];
+document.querySelectorAll('.chips button').forEach(b => b.addEventListener('click', () => {
+  const g = b.dataset.go;
+  if (g === 'ashburn') showMany(IDX.filter(s => Math.abs(s.lon + 77.447) < .06 && Math.abs(s.lat - 39.004) < .05));
+  if (g === 'nyc') showMany(IDX.filter(s => NYC.includes(s.place)));
+  if (g === 'all') showMany(IDX);
+  if (g === 'votes') { const v = IDX.filter(s => s.n_decisions); showMany(v); listSites(v, 'Sites linked to public votes'); }
+}));
+function listSites(list, title) {
+  $('#sheet').innerHTML = `<div class="head"><h2>${esc(title)}</h2><p class="where">${list.length} sites. Pick one.</p></div>` +
+    `<div class="sec">${list.map(s => `<div class="row"><span class="k"><a href="#${esc(s.id)}">${esc(s.name || 'Unnamed site')}</a></span><span class="v">${s.n_decisions} votes</span><span class="t">${esc(s.place)}</span></div>`).join('')}</div>`;
+}
+addEventListener('hashchange', () => open(location.hash.slice(1), false));
+
+/* ---------- fact sheet ---------- */
+function open(id, push = true) {
+  if (!id || !IDX.some(s => s.id === id)) return;
+  if (push && location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+  fetch(`data/site/${encodeURIComponent(id)}.json`).then(r => r.json()).then(S => { current = S; render(S); drawSite(S); })
+    .catch(() => $('#sheet').innerHTML = '<p class="empty">This site could not be loaded.</p>');
+}
+function spark(L) {
+  if (L.years.length < 2) return '';
+  const W = 240, H = 64, x = i => 4 + (L.years[i] - 1985) / 40 * (W - 8), y = v => H - 6 - v / 100 * (H - 12);
+  const pts = L.developed_pct.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="${W}" y1="${y(50)}" y2="${y(50)}" stroke="var(--line)" stroke-dasharray="3 3"/>` +
+    `<polygon points="${x(0)},${H - 6} ${pts} ${x(L.years.length - 1)},${H - 6}" fill="var(--v)" fill-opacity=".14"/>` +
+    `<polyline points="${pts}" fill="none" stroke="var(--v)" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
+}
+function val(e) {
+  if (e.value == null) return `<span class="v none">No source</span>`;
+  if (e.unit === 'm') return `<span class="v">${dist(e.value)}</span>`;
+  if (e.unit && e.unit.startsWith('USD')) return `<span class="v">$${num(e.value)}</span>`;
+  if (e.unit === 'people') return `<span class="v">${num(Math.round(e.value))}</span>`;
+  return `<span class="v txt">${esc(e.value)}</span>`;
+}
+function rows(list) {
+  const why = [...new Set(list.filter(e => e.value == null).map(e => e.why_missing))];
+  return list.map(e => `<div class="row"><span class="k">${esc(e.label)}</span>${val(e)}${e.target ? `<span class="t">${esc(e.target)}</span>` : ''}</div>`).join('') +
+    why.map(w => `<p class="note">“No source”: ${esc(w)}</p>`).join('');
+}
+const short = t => { t = String(t || 'No source'); const i = t.indexOf('. '); return i > 0 && i < 160 ? t.slice(0, i + 1) : t.slice(0, 160); };
+const cls = k => /approv/.test(k) ? 'yes' : /denial|denied/.test(k) ? 'no' : '';
+function render(S) {
+  const L = S.land, a = L.developed_pct[0], b = L.developed_pct[L.developed_pct.length - 1];
+  const conf = {high: 'Found by all 3 open maps', medium: 'Found by 2 of 3 open maps', low: 'Found by 1 of 3 open maps'}[S.confidence] || '';
+  $('#sheet').innerHTML = `
+<div class="head"><h2>${esc(S.name || 'Unnamed site')}</h2>
+<p class="where">${esc(S.place)}, ${esc(S.state)}${S.name ? '' : ' · no name in the sources'}${S.operator && S.operator !== S.name ? ` · run by ${esc(S.operator)}` : ''}</p>
+<div class="pips" title="How many of the three open maps list this site">${[1, 2, 3].map(i => `<i class="${i <= S.n_sources ? 'on' : ''}"></i>`).join('')}<span>${conf}</span></div></div>
+
+<div class="sec"><h3>The land around it</h3>
+${L.years.length ? `<div class="land"><p class="big">${Math.round(a)}% → ${Math.round(b)}%<small>built, ${L.years[0]} → ${L.years[L.years.length - 1]}</small></p><div class="spark">${spark(L)}</div></div>
+<p class="note">Share of land within 500 m (the dashed ring) covered by buildings, roads or lawns. U.S. satellite land cover, 30 m squares.</p>` : '<p class="empty">No land data for this site.</p>'}</div>
+
+<div class="sec"><h3>Power</h3>${rows(S.energy)}<p class="note">Straight-line distance. Close does not prove a connection.</p></div>
+
+<div class="sec"><h3>Neighbours</h3>${rows(S.neighbours)}<p class="note">People within 1 km are estimated from 2020 Census blocks; income is for the Census block group around the site.</p></div>
+
+<div class="sec"><h3>Public decisions</h3>${S.decisions.length ? (S.case ? `<p class="src" style="margin-bottom:6px">${esc(S.case.name || '')}${S.case.acres ? ` · ${esc(S.case.acres)} acres` : ''}</p>` : '') + S.decisions.map(d => `
+<div class="vote"><div class="top"><span class="pill ${cls(d.kind)}">${esc(d.outcome)}</span><span>${esc(d.body)}</span><span class="src">${esc(new Date(d.date + 'T12:00').toLocaleDateString('en-US', {year: 'numeric', month: 'short', day: 'numeric'}))}</span>${d.yes != null ? `<span class="src">vote ${d.yes}–${d.no ?? 0}</span>` : ''}</div>
+${d.summary ? `<p class="sum">${esc(d.summary)}</p>` : ''}${d.quote ? `<q>${esc(d.quote.length > 220 ? d.quote.slice(0, 220) + '…' : d.quote)}</q>` : ''}
+${d.url ? `<a href="${esc(d.url)}" target="_blank" rel="noopener">Read the official minutes${d.page ? `, page ${esc(d.page)}` : ''}</a>` : ''}</div>`).join('') +
+  (S.case && S.case.link_note ? `<p class="note">How we linked this vote to this site: ${esc(short(S.case.link_note))} Not yet checked by a person.</p>` : '')
+  : `<p class="empty">No public vote found for this site yet.</p><p class="note">${esc(S.decision_coverage || '')}</p>`}</div>
+
+<div class="sec" style="border-bottom:0"><h3>Where this comes from</h3>
+<ul class="src">${S.found.map(f => `<li><b>${esc(f.source)}</b> ${esc(f.record || '')}${f.distance_m ? `, ${dist(f.distance_m)} from the site point` : ''}</li>`).join('')}</ul>
+${S.size.m2 ? `<p class="note">Building outline: ${num(Math.round(S.size.m2))} m² (about ${num(Math.round(S.size.m2 * 10.764))} sq ft)${S.size.buildings > 1 ? ` across ${S.size.buildings} buildings` : ''}, from Overture or OpenStreetMap.</p>` : ''}
+<p class="note">Site ID ${esc(S.id)}. Water use is not public for any site, so it is not shown.</p></div>`;
+  document.title = (S.name || 'Unnamed site') + ' · Every data center site';
+  if (matchMedia('(max-width:860px)').matches) {} else $('.panel').scrollTop = 0;
+}
+}
+</script>
+</body>
+</html>
