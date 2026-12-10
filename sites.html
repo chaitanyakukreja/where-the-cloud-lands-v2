@@ -193,6 +193,7 @@ fetch('data/sites_index.json?v=' + DATA_V).then(r => r.json()).then(d => {
 function initMap() {
   map = new maplibregl.Map({container: 'map', style: 'https://tiles.openfreemap.org/styles/positron', center: [-77.45, 39.0], zoom: 9, attributionControl: {compact: true}});
   map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
+  window.siteMap = map;   // for checking from the browser console
   map.on('load', () => {
     $('#maploading')?.remove();
     map.addSource('sites', {type: 'geojson', data: {type: 'FeatureCollection', features: IDX.map((s, i) => ({type: 'Feature', id: i, properties: {id: s.id, area: s.confidence === 'approximate'}, geometry: {type: 'Point', coordinates: [s.lon, s.lat]}}))}});
