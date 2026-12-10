@@ -4,48 +4,148 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Where the Cloud Lands</title>
-  <meta name="description" content="Data center sites in Virginia and New York: size, type, local decisions, what people said, and land, water, energy and community context, each with its source.">
-  <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
-  <link rel="stylesheet" href="css/style.css">
+  <meta name="description" content="483 data center sites in Virginia and New York: what land surrounds them, how close they sit to the power grid, and who decided. A student research project, NYU CUSP.">
+  <link rel="stylesheet" href="explore/vendor/maplibre/maplibre-gl.css">
+  <link rel="stylesheet" href="css/v3.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div id="sample-banner" class="sample-banner" role="note" hidden>
-    SAMPLE DATA: fictional records for testing only. These are not real sites, decisions or sources.
-  </div>
-  <header class="site-header">
-    <p class="site-title"><a href="#/">Where the Cloud Lands</a></p>
-    <p class="site-subtitle">What data centers do to the land, water, energy and community around them, who decided, and what people said.</p>
-    <nav class="main-nav" aria-label="Main">
-      <ul>
-        <li><a href="#/" data-route="start">Start here</a></li>
-        <li><a href="#/compare" data-route="compare">Compare</a></li>
-        <li><a href="#/methods" data-route="methods">Methods &amp; limits</a></li>
-        <li><a href="#/download" data-route="download">Download</a></li>
-      </ul>
+  <header class="top">
+    <p class="brand"><a href="./">Where the Cloud Lands</a></p>
+    <nav aria-label="Main">
+      <a href="./" aria-current="page">The story</a>
+      <a href="explore/">Explore every site</a>
+      <a href="tech.html">How it was built</a>
     </nav>
   </header>
-  <p class="draft-banner" role="note">Draft data: decisions were coded by an AI agent from county documents and have not yet been checked by a person. Every item links to its source. <a href="#/methods">About &amp; methods</a></p>
 
   <main id="main" tabindex="-1">
-    <p class="muted">Loading data…</p>
+    <article>
+      <h1>Data centers are invisible until you look at what is around them</h1>
+      <p class="guide">This page is the short version (5 minutes). <strong>Explore every site</strong> opens any one of the 483 sites on its own page. <strong>How it was built</strong> explains the data pipeline.</p>
+
+      <section class="abstract" aria-labelledby="abs-h">
+        <h2 id="abs-h">Summary</h2>
+        <p><strong>Question.</strong> Where are data centers in Virginia and New York, what is around them, and who decided they could be built?</p>
+        <p><strong>What we did.</strong> We combined 3 open sources (OpenStreetMap, Overture Maps and EPA facility records) to locate <span data-n="totals.sites"></span> data center sites in <span data-n="totals.places"></span> counties and cities. For every site we measured, with code, the land cover around it from 1985 to 2025 (satellite data), the distance to the nearest substation, the nearest school and how many people live within 1 km. For Loudoun County, Virginia, we also turned county meeting minutes into a table of <span data-n="decisions.n_votes"></span> public votes, each with a quote from the source.</p>
+        <p><strong>What we found.</strong> Three things, below.</p>
+      </section>
+
+      <section class="three" aria-labelledby="three-h">
+        <h2 id="three-h" class="visually-hidden">Three findings</h2>
+        <ol class="cards">
+          <li><a href="#land">
+            <span class="lens">Land</span>
+            <span class="big" data-pct="groups.va.mostly_open_1985|groups.va.n_sites"></span>
+            <span class="say">of Virginia data center sites stand where the land was <strong>mostly fields or forest in 1985</strong>. By 2025, only <span data-n="groups.va.mostly_open_2025"></span> of <span data-n="groups.va.n_sites"></span> still were.</span></a></li>
+          <li><a href="#energy">
+            <span class="lens">Energy</span>
+            <span class="big" data-pct="groups.va.substation_within_1km|groups.va.n_sites"></span>
+            <span class="say">of Virginia sites are <strong>within 1 km of an electrical substation</strong>. The typical (median) distance is <span data-n="groups.va.substation_median_m"></span> m.</span></a></li>
+          <li><a href="#decisions">
+            <span class="lens">Decisions</span>
+            <span class="big"><span data-n="decisions.n_votes"></span> votes</span>
+            <span class="say">for <span data-n="decisions.n_projects"></span> projects in Loudoun County, and <strong>half were postponements</strong>. In New York City, most districts allow data centers <strong>with no vote at all</strong>.</span></a></li>
+        </ol>
+      </section>
+
+      <section id="map-sec" aria-labelledby="map-h">
+        <h2 id="map-h">The map</h2>
+        <p>Each dot is one data center site. Choose what the colour shows, then click a dot to open its page.</p>
+        <div class="map-controls">
+          <div role="group" aria-label="Colour the dots by">
+            <span class="ctl-label">Colour by</span>
+            <button type="button" data-mode="d85" aria-pressed="false">Land in 1985</button>
+            <button type="button" data-mode="d25" aria-pressed="true">Land in 2025</button>
+            <button type="button" data-mode="sub" aria-pressed="false">Distance to substation</button>
+          </div>
+          <div role="group" aria-label="Go to">
+            <span class="ctl-label">Go to</span>
+            <button type="button" data-go="nova">Northern Virginia</button>
+            <button type="button" data-go="va">Virginia</button>
+            <button type="button" data-go="nyc">New York City</button>
+            <button type="button" data-go="ny">New York State</button>
+          </div>
+        </div>
+        <div id="map" role="region" aria-label="Map of data center sites. The same numbers are in the charts and tables below."></div>
+        <div id="map-legend" class="legend"></div>
+      </section>
+
+      <section id="land" aria-labelledby="land-h">
+        <p class="kicker">1 · Land</p>
+        <h2 id="land-h">They were built on land that used to be open</h2>
+        <p>Around the typical Loudoun County site, <strong><span data-n="groups.loudoun.developed_median.0"></span>%</strong> of the land within 500 m was developed in 1985. By 2025 it was <strong><span data-n="groups.loudoun.developed_median.12"></span>%</strong>. Prince William County followed the same path. New York City’s sites were already in fully built-up areas, so there was little left to change.</p>
+        <figure>
+          <figcaption><strong>Share of land within 500 m of a site classed as developed</strong> (median site, %)</figcaption>
+          <div id="chart-land" class="chart"></div>
+          <details><summary>Show the numbers</summary><div id="table-land"></div></details>
+        </figure>
+        <p class="note">From satellite land cover (USGS Annual NLCD, 30 m pixels, 13 years). “Developed” also includes roads and lawns. This shows what the land became, not that data centers alone changed it.</p>
+      </section>
+
+      <section id="energy" aria-labelledby="energy-h">
+        <p class="kicker">2 · Energy</p>
+        <h2 id="energy-h">They sit right next to the power grid</h2>
+        <p>Data centers need a lot of electricity, and the map shows it: <span data-n="groups.va.substation_within_1km"></span> of <span data-n="groups.va.n_sites"></span> Virginia sites are less than 1 km from a substation, and <span data-n="substation_bins_va.0.n"></span> are less than 250 m away.</p>
+        <figure>
+          <figcaption><strong>Virginia sites by distance to the nearest substation</strong> (number of sites)</figcaption>
+          <div id="chart-energy" class="chart"></div>
+          <details><summary>Show the numbers</summary><div id="table-energy"></div></details>
+        </figure>
+        <p class="note">Straight-line distance to substations mapped in OpenStreetMap. Being close does not prove a site is connected to that substation. New York is not included: the map server we needed was down, so New York sites show “No source”.</p>
+      </section>
+
+      <section id="decisions" aria-labelledby="dec-h">
+        <p class="kicker">3 · Decisions</p>
+        <h2 id="dec-h">Who decides depends on where you are</h2>
+        <p>In Loudoun County, a project goes to the Planning Commission (which recommends) and then the Board of Supervisors (which decides), all in public meetings. Of the <span data-n="decisions.n_votes"></span> votes we found, <span data-n="decisions.n_postponed"></span> postponed the decision. Hiddenwood Assemblage came up <span data-n="decisions.longest.n"></span> times over 17 months before it was denied. The <span data-n="decisions.n_final_approved"></span> approved projects came with <span data-n="decisions.n_conditions"></span> written conditions.</p>
+        <figure>
+          <figcaption><strong>Every coded vote on 5 Loudoun County projects, 2023–2026</strong></figcaption>
+          <div id="chart-dec" class="chart"></div>
+          <div id="legend-dec" class="legend"></div>
+          <details><summary>Show the numbers</summary><div id="table-dec"></div></details>
+        </figure>
+        <p><strong>New York City is different.</strong> Its zoning rules have no “data center” use. The closest use (“computing infrastructure providers, data processing, web hosting”) is allowed by right in most commercial and all manufacturing districts, so a data center there usually needs no public vote.</p>
+        <p class="note">Loudoun votes were coded by an AI tool from the official minutes and have not yet been checked by a person. Each one links to its page in the minutes. NYC rule: Zoning Resolution §32-161 and §42-161.</p>
+      </section>
+
+      <section id="compare" aria-labelledby="cmp-h">
+        <h2 id="cmp-h">Two neighbouring counties side by side</h2>
+        <p>Loudoun and Prince William hold most of Virginia’s sites. Their surroundings look much alike. The big difference is what we can see about the decisions.</p>
+        <div id="compare-table"></div>
+      </section>
+
+      <section id="discussion" aria-labelledby="disc-h">
+        <h2 id="disc-h">What this means, and what we cannot see</h2>
+        <ul class="plain">
+          <li><strong>The visible impacts are the land and the grid.</strong> Both can be measured for every site from free, open data, and both point the same way: new sites on former open land, next to the power grid.</li>
+          <li><strong>Public decisions are only visible where a vote is required.</strong> Loudoun’s process leaves a paper trail, while New York City’s rules often do not. “No decision shown” does not mean “no decision made”.</li>
+          <li><strong>Water use is not public.</strong> The site pages show nearby streams and the watershed. That is <em>not</em> where a data center gets its water. No free source reports how much water a site uses.</li>
+          <li><strong>We cannot tell what kind of data center a site is.</strong> The type (for example cloud, colocation or AI) is “unknown” for all 483 sites, because no free source states it and we do not guess.</li>
+          <li><strong>Site locations are not certain.</strong> Only <span data-n="groups.va.confidence.high"></span> Virginia sites were confirmed by 3 independent sources. Most were found by one source only.</li>
+        </ul>
+      </section>
+
+      <section id="methods" aria-labelledby="meth-h">
+        <h2 id="meth-h">Method in brief</h2>
+        <ol class="plain">
+          <li><strong>Find sites:</strong> OpenStreetMap, Overture Maps, and EPA facility records, matched when within 150 m of each other.</li>
+          <li><strong>Measure around them:</strong> land cover (USGS NLCD), substations (OpenStreetMap), schools (NCES), population (2020 Census). Distances use each site’s local map grid; areas use an equal-area grid.</li>
+          <li><strong>Read the decisions:</strong> Loudoun Planning Commission and Board minutes (PDF) turned into rows by an AI tool, each with an exact quote.</li>
+          <li><strong>Check:</strong> every raw file is saved unchanged with a fingerprint, every row keeps its source, and 97 automated tests run on the pipeline.</li>
+        </ol>
+        <p><a href="tech.html">Full technical details →</a></p>
+      </section>
+    </article>
   </main>
 
-  <footer class="site-footer">
-    <p>A student research project, NYU CUSP. Not legal advice; not an assessment of any decision, company or person.</p>
-    <p id="footer-meta"></p>
+  <footer class="foot">
+    <p>A student research project · Big Data Management &amp; Analysis · NYU CUSP · December 2026. Draft research data, not legal advice, and not an assessment of any decision, company or person.</p>
+    <p id="built" class="small"></p>
   </footer>
+  <div id="tip" class="tip" role="tooltip" hidden></div>
 
-  <script src="vendor/maplibre/maplibre-gl.js"></script>
-  <script src="js/util.js"></script>
-  <script src="js/data.js"></script>
-  <script src="js/maps.js"></script>
-  <script src="js/lensmap.js"></script>
-  <script src="js/page-start.js"></script>
-  <script src="js/page-state.js"></script>
-  <script src="js/page-place.js"></script>
-  <script src="js/page-site.js"></script>
-  <script src="js/page-other.js"></script>
-  <script src="js/app.js"></script>
+  <script src="explore/vendor/maplibre/maplibre-gl.js"></script>
+  <script src="js/story.js"></script>
 </body>
 </html>

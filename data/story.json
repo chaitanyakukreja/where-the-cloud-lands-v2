@@ -1,0 +1,463 @@
+{
+ "built_at": "2026-12-10T00:34:51Z",
+ "years": [
+  1985,
+  2001,
+  2011,
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "mostly_open_threshold": 50.0,
+ "totals": {
+  "sites": 483,
+  "va": 441,
+  "ny": 42,
+  "places": 39,
+  "places_va": 25,
+  "places_ny": 14,
+  "type_known": 0
+ },
+ "groups": {
+  "va": {
+   "label": "All Virginia sites",
+   "n_sites": 441,
+   "developed_median": [
+    16.7,
+    45.2,
+    66.1,
+    72.8,
+    76.7,
+    79.3,
+    80.4,
+    81.7,
+    83.8,
+    85.0,
+    86.0,
+    87.3,
+    88.1
+   ],
+   "mostly_open_1985": 383,
+   "mostly_open_2025": 46,
+   "substation_median_m": 360,
+   "substation_within_1km": 326,
+   "substation_measured": 441,
+   "school_median_m": 1570,
+   "people_1km_median": 1630,
+   "footprint_km2": 5.77,
+   "footprint_measured": 354,
+   "confidence": {
+    "low": 347,
+    "medium": 78,
+    "high": 16
+   }
+  },
+  "loudoun": {
+   "label": "Loudoun County, VA",
+   "n_sites": 229,
+   "developed_median": [
+    13.7,
+    45.3,
+    67.3,
+    79.0,
+    80.4,
+    80.4,
+    82.5,
+    84.3,
+    85.9,
+    87.4,
+    88.5,
+    89.1,
+    89.4
+   ],
+   "mostly_open_1985": 224,
+   "mostly_open_2025": 11,
+   "substation_median_m": 330,
+   "substation_within_1km": 183,
+   "substation_measured": 229,
+   "school_median_m": 1740,
+   "people_1km_median": 1610,
+   "footprint_km2": 3.29,
+   "footprint_measured": 197,
+   "confidence": {
+    "low": 176,
+    "medium": 44,
+    "high": 9
+   }
+  },
+  "prince_william": {
+   "label": "Prince William County, VA",
+   "n_sites": 90,
+   "developed_median": [
+    18.5,
+    35.8,
+    57.2,
+    63.7,
+    67.3,
+    71.4,
+    72.4,
+    76.3,
+    76.6,
+    80.1,
+    83.0,
+    86.0,
+    87.2
+   ],
+   "mostly_open_1985": 84,
+   "mostly_open_2025": 3,
+   "substation_median_m": 290,
+   "substation_within_1km": 71,
+   "substation_measured": 90,
+   "school_median_m": 1050,
+   "people_1km_median": 1890,
+   "footprint_km2": 1.2,
+   "footprint_measured": 72,
+   "confidence": {
+    "low": 74,
+    "medium": 15,
+    "high": 1
+   }
+  },
+  "nyc": {
+   "label": "New York City",
+   "n_sites": 18,
+   "developed_median": [
+    99.4,
+    98.7,
+    98.3,
+    98.3,
+    98.0,
+    98.8,
+    99.3,
+    99.3,
+    99.3,
+    99.3,
+    99.2,
+    99.3,
+    99.3
+   ],
+   "mostly_open_1985": 0,
+   "mostly_open_2025": 0,
+   "substation_median_m": null,
+   "substation_within_1km": 0,
+   "substation_measured": 0,
+   "school_median_m": 280,
+   "people_1km_median": 60230,
+   "footprint_km2": 0.11,
+   "footprint_measured": 18,
+   "confidence": {
+    "low": 18
+   }
+  },
+  "ny": {
+   "label": "All New York sites",
+   "n_sites": 42,
+   "developed_median": [
+    97.4,
+    98.2,
+    97.7,
+    97.8,
+    97.7,
+    97.9,
+    97.9,
+    97.8,
+    97.8,
+    97.8,
+    97.8,
+    97.8,
+    97.8
+   ],
+   "mostly_open_1985": 4,
+   "mostly_open_2025": 2,
+   "substation_median_m": null,
+   "substation_within_1km": 0,
+   "substation_measured": 0,
+   "school_median_m": 530,
+   "people_1km_median": 6750,
+   "footprint_km2": 0.18,
+   "footprint_measured": 36,
+   "confidence": {
+    "low": 42
+   }
+  }
+ },
+ "substation_bins_va": [
+  {
+   "label": "under 250 m",
+   "n": 154
+  },
+  {
+   "label": "250–500 m",
+   "n": 105
+  },
+  {
+   "label": "500 m–1 km",
+   "n": 67
+  },
+  {
+   "label": "1–2 km",
+   "n": 70
+  },
+  {
+   "label": "2–5 km",
+   "n": 42
+  },
+  {
+   "label": "over 5 km",
+   "n": 3
+  }
+ ],
+ "decisions": {
+  "n_votes": 20,
+  "n_projects": 5,
+  "n_postponed": 10,
+  "n_final_approved": 2,
+  "n_final_denied": 2,
+  "n_conditions": 22,
+  "first": "2023-07-25",
+  "last": "2026-07-23",
+  "longest": {
+   "app": "Hiddenwood Assemblage",
+   "n": 8,
+   "first": "2024-02-26",
+   "last": "2025-07-15"
+  },
+  "rows": [
+   {
+    "app": "Vantage Broad Run",
+    "date": "2023-07-25",
+    "body": "Planning Commission",
+    "outcome": "recommended_approval",
+    "outcome_label": "Recommended yes",
+    "yes": 8,
+    "no": 1,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/581737/07-25-2023%20PCPH%20Approved%20Minutes.pdf",
+    "source_page": "4"
+   },
+   {
+    "app": "Vantage Broad Run",
+    "date": "2023-09-13",
+    "body": "Board of Supervisors",
+    "outcome": "approved_with_conditions",
+    "outcome_label": "Approved (with conditions)",
+    "yes": 7,
+    "no": 0,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/580849/09-13-23%20Public%20Hearing%20Action%20Report.pdf",
+    "source_page": "3"
+   },
+   {
+    "app": "Belmont Innovation Campus",
+    "date": "2023-09-26",
+    "body": "Planning Commission",
+    "outcome": "recommended_approval",
+    "outcome_label": "Recommended yes",
+    "yes": 7,
+    "no": 1,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/583541/09-26-2023%20PCPH%20Approved%20Minutes.pdf",
+    "source_page": "7"
+   },
+   {
+    "app": "Innovation Gateway",
+    "date": "2023-09-26",
+    "body": "Planning Commission",
+    "outcome": "deferred",
+    "outcome_label": "Postponed",
+    "yes": 8,
+    "no": 0,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/583541/09-26-2023%20PCPH%20Approved%20Minutes.pdf",
+    "source_page": "8"
+   },
+   {
+    "app": "Innovation Gateway",
+    "date": "2023-11-28",
+    "body": "Planning Commission",
+    "outcome": "deferred",
+    "outcome_label": "Postponed",
+    "yes": 8,
+    "no": 1,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/584700/11-28-2023%20PCPH%20Approved%20Minutes.pdf",
+    "source_page": "4"
+   },
+   {
+    "app": "Belmont Innovation Campus",
+    "date": "2024-01-10",
+    "body": "Board of Supervisors",
+    "outcome": "deferred",
+    "outcome_label": "Postponed",
+    "yes": 6,
+    "no": 1,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/586800/01-10-24%20Public%20Hearing%20Action%20Report.pdf",
+    "source_page": "2"
+   },
+   {
+    "app": "Innovation Gateway",
+    "date": "2024-02-08",
+    "body": "Planning Commission",
+    "outcome": "recommended_denial",
+    "outcome_label": "Recommended no",
+    "yes": 5,
+    "no": 2,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/596965/02-08-2024%20PCWS%20Approved%20Minutes.pdf",
+    "source_page": "2"
+   },
+   {
+    "app": "Hiddenwood Assemblage",
+    "date": "2024-02-26",
+    "body": "Planning Commission",
+    "outcome": "deferred",
+    "outcome_label": "Postponed",
+    "yes": 8,
+    "no": 0,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/1958968/Item%2012%20LEGI-2023-0070,%20Hiddenwood%20Assemblage.pdf",
+    "source_page": "3"
+   },
+   {
+    "app": "Belmont Innovation Campus",
+    "date": "2024-03-13",
+    "body": "Board of Supervisors",
+    "outcome": "denied",
+    "outcome_label": "Denied",
+    "yes": 5,
+    "no": 4,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/596081/03-13-24%20Public%20Hearing%20Action%20Report.pdf",
+    "source_page": "4"
+   },
+   {
+    "app": "Belmont Innovation Campus",
+    "date": "2024-03-19",
+    "body": "Board of Supervisors",
+    "outcome": "deferred",
+    "outcome_label": "Postponed",
+    "yes": 4,
+    "no": 3,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/596388/03-19-24%20Business%20Meeting%20Action%20Report.pdf",
+    "source_page": "8"
+   },
+   {
+    "app": "Belmont Innovation Campus",
+    "date": "2024-04-10",
+    "body": "Board of Supervisors",
+    "outcome": "approved_with_conditions",
+    "outcome_label": "Approved (with conditions)",
+    "yes": 6,
+    "no": 3,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/599222/04-10-24%20Public%20Hearing%20Action%20Report.pdf",
+    "source_page": "4"
+   },
+   {
+    "app": "Hiddenwood Assemblage",
+    "date": "2024-05-09",
+    "body": "Planning Commission",
+    "outcome": "recommended_approval",
+    "outcome_label": "Recommended yes",
+    "yes": 4,
+    "no": 3,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/606587/05-09-2024%20PCWS%20Approved%20Minutes.pdf",
+    "source_page": "3"
+   },
+   {
+    "app": "Hiddenwood Assemblage",
+    "date": "2024-07-10",
+    "body": "Board of Supervisors",
+    "outcome": "deferred",
+    "outcome_label": "Postponed",
+    "yes": 7,
+    "no": 0,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/605587/07-10-24%20Public%20Hearing%20Action%20Report.pdf",
+    "source_page": "2"
+   },
+   {
+    "app": "Innovation Gateway",
+    "date": "2024-07-10",
+    "body": "Board of Supervisors",
+    "outcome": "deferred",
+    "outcome_label": "Postponed",
+    "yes": 7,
+    "no": 1,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/605587/07-10-24%20Public%20Hearing%20Action%20Report.pdf",
+    "source_page": "3"
+   },
+   {
+    "app": "Hiddenwood Assemblage",
+    "date": "2024-09-17",
+    "body": "Board of Supervisors",
+    "outcome": "deferred",
+    "outcome_label": "Postponed",
+    "yes": null,
+    "no": null,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/634856/09-17-24%20Business%20Meeting%20Action%20Report.pdf",
+    "source_page": "6"
+   },
+   {
+    "app": "Hiddenwood Assemblage",
+    "date": "2025-02-04",
+    "body": "Board of Supervisors",
+    "outcome": "deferred",
+    "outcome_label": "Postponed",
+    "yes": 7,
+    "no": 0,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/1950636/02-04-25%20Business%20Meeting%20Action%20Report%20-REVISED.pdf",
+    "source_page": "6"
+   },
+   {
+    "app": "Hiddenwood Assemblage",
+    "date": "2025-05-08",
+    "body": "Planning Commission",
+    "outcome": "recommended_denial",
+    "outcome_label": "Recommended no",
+    "yes": 5,
+    "no": 4,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/1958968/Item%2012%20LEGI-2023-0070,%20Hiddenwood%20Assemblage.pdf",
+    "source_page": "1"
+   },
+   {
+    "app": "Hiddenwood Assemblage",
+    "date": "2025-06-11",
+    "body": "Board of Supervisors",
+    "outcome": "deferred",
+    "outcome_label": "Postponed",
+    "yes": 7,
+    "no": 0,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/1958016/06-11-25%20Public%20Hearing%20Action%20Report.pdf",
+    "source_page": "3"
+   },
+   {
+    "app": "Hiddenwood Assemblage",
+    "date": "2025-07-15",
+    "body": "Board of Supervisors",
+    "outcome": "denied",
+    "outcome_label": "Denied",
+    "yes": 5,
+    "no": 4,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/1960759/07-15-25%20Business%20Meeting%20Action%20Report.pdf",
+    "source_page": "11"
+   },
+   {
+    "app": "Spring Valley Technology Park",
+    "date": "2026-07-23",
+    "body": "Planning Commission",
+    "outcome": "recommended_denial",
+    "outcome_label": "Recommended no",
+    "yes": 6,
+    "no": 0,
+    "source_url": "https://lfportal.loudoun.gov/LFPortalInternet/0/edoc/1975826/7-23-2026%20PCPH%20Approved%20Minutes.pdf",
+    "source_page": "10"
+   }
+  ]
+ },
+ "tech": {
+  "raw_files": 2015,
+  "raw_gb": 3.08,
+  "n_sources": 21,
+  "nlcd_tiles": 1872,
+  "context_rows": 24633,
+  "context_measures": 51
+ }
+}

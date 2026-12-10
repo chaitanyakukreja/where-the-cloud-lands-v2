@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How it was built · Where the Cloud Lands</title>
+  <meta name="description" content="The data pipeline behind Where the Cloud Lands: sources, storage, validation, provenance, spatial methods and scale.">
+  <link rel="stylesheet" href="css/v3.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="top">
+    <p class="brand"><a href="./">Where the Cloud Lands</a></p>
+    <nav aria-label="Main">
+      <a href="./">The story</a>
+      <a href="explore/">Explore every site</a>
+      <a href="tech.html" aria-current="page">How it was built</a>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article>
+      <h1>How it was built</h1>
+      <p class="guide">The technical side, for readers who want the details. It covers the sources, the pipeline, the storage, the checks and the spatial methods, and how each step connects to a Big Data Management topic.</p>
+
+      <section class="abstract" aria-labelledby="abs-h">
+        <h2 id="abs-h">In one paragraph</h2>
+        <p>A Python pipeline on one laptop collects <span data-n="tech.n_sources"></span> open sources (<span data-n="tech.raw_files"></span> raw files, <span data-n="tech.raw_gb"></span> GB). It saves every file unchanged with a fingerprint, matches records from three site sources into <span data-n="totals.sites"></span> sites, and measures <span data-n="tech.context_measures"></span> things around each site. The result is a long table of <span data-n="tech.context_rows"></span> rows, each carrying its source. A schema check and 97 automated tests guard the pipeline, and a small static website (no server) shows the results.</p>
+      </section>
+
+      <section aria-labelledby="pipe-h">
+        <h2 id="pipe-h">The pipeline</h2>
+        <div class="pipe">
+          <div><b>Configure</b>Places to cover, in <code>config/regions.json</code></div>
+          <div><b>Collect</b>APIs, cloud files, PDFs; polite and resumable</div>
+          <div><b>Store raw</b>Unchanged, with a SHA-256 fingerprint</div>
+          <div><b>Match</b>3 site sources → 1 site, with confidence</div>
+          <div><b>Measure</b>GIS: distances, buffers, rasters, Census</div>
+          <div><b>Validate</b>Schema rules; bad rows rejected and logged</div>
+          <div><b>Store</b>Parquet tables + DuckDB views</div>
+          <div><b>Publish</b>Small JSON/GeoJSON → static website</div>
+        </div>
+        <p>One command runs the steps in order, top to bottom: <code>./run_pipeline.sh</code>. Each step reads the previous step’s files and never edits them, so any step can be re-run alone.</p>
+        <p>The data moves through three layers, as in a data lake:</p>
+        <ul class="plain">
+          <li><code>data/raw/</code>: files exactly as downloaded.</li>
+          <li><code>data/interim/</code>: matched and measured tables.</li>
+          <li><code>data/processed/</code>: validated final tables.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="src-h">
+        <h2 id="src-h">The sources (variety)</h2>
+        <p>Six different shapes of data had to end up in one table keyed by site:</p>
+        <table>
+          <thead><tr><th>Source</th><th>What it gives us</th><th>Shape of the data</th><th>How we got it</th></tr></thead>
+          <tbody>
+            <tr><td>OpenStreetMap</td><td>Data center buildings; power lines, substations; streams</td><td>Vector (JSON)</td><td>Overpass API, queried in tiles</td></tr>
+            <tr><td>Overture Maps</td><td>Places and building outlines</td><td>GeoParquet in the cloud (AWS S3)</td><td>DuckDB query that reads only our area</td></tr>
+            <tr><td>EPA ECHO</td><td>Registered facilities</td><td>Table (zipped CSV)</td><td>One national file, filtered by state</td></tr>
+            <tr><td>USGS Annual NLCD</td><td>Land cover and paved share, 30 m, 1985–2025</td><td>Raster (GeoTIFF)</td><td>Map web service (WCS), <span data-n="tech.nlcd_tiles"></span> small tiles</td></tr>
+            <tr><td>U.S. Census</td><td>Boundaries; 2020 population; ACS income with margins of error</td><td>Vector + tables</td><td>Census file downloads</td></tr>
+            <tr><td>USGS WBD, EIA-860, NCES</td><td>Watersheds; power plants; schools</td><td>Vector + spreadsheets</td><td>File downloads</td></tr>
+            <tr><td>Loudoun County minutes</td><td>Planning Commission and Board votes</td><td>Text (PDF)</td><td>County portal, 10 s between requests (its robots.txt)</td></tr>
+            <tr><td>NYC Open Data / City Planning</td><td>Tax lots, zoning, land-use cases</td><td>Vector + tables</td><td>Open data downloads</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="ideas-h">
+        <h2 id="ideas-h">Big data ideas used, and why</h2>
+
+        <div class="concept"><h3>1. Query at the source instead of downloading everything (volume)</h3><dl>
+          <dt>What</dt><dd>Overture’s building and place files cover the whole world and are far too big for a laptop. DuckDB reads them straight from the cloud and keeps only the rows whose bounding box falls in our state (<em>predicate push-down</em>: the filter runs before the data is transferred). For land cover we ask the USGS server to cut out small 30 m tiles around each site. We never download national rasters.</dd>
+          <dt>Why not the alternative</dt><dd>Downloading national files would take many gigabytes per year of land cover and be mostly wasted. The tile approach fetched <span data-n="tech.nlcd_tiles"></span> tiles of about 0.25 MB each.</dd>
+          <dt>Class topic</dt><dd>Pandas / DuckDB trade-offs; columnar storage; lazy evaluation.</dd></dl></div>
+
+        <div class="concept"><h3>2. Raw is sacred: provenance and lineage</h3><dl>
+          <dt>What</dt><dd>Every downloaded file is saved unchanged, with its URL, time of download (UTC) and a SHA-256 fingerprint, listed in <code>data/raw/MANIFEST.csv</code> (<span data-n="tech.raw_files"></span> files). Every row in every later table keeps <code>source_url</code> and <code>retrieved_at</code>. Every decision row also keeps <code>source_quote</code>, the exact sentence from the minutes.</dd>
+          <dt>Why</dt><dd>Anyone can trace a number on the website back to the exact file it came from. If a file changes online, the fingerprint shows it. This is how the project avoids “data cascades”, where one quiet error spreads downstream.</dd>
+          <dt>Class topic</dt><dd>Data cascades and provenance.</dd></dl></div>
+
+        <div class="concept"><h3>3. Entity resolution: three sources, one site</h3><dl>
+          <dt>What</dt><dd>The same data center can appear in OpenStreetMap, Overture and EPA with different names and slightly different points. Records within 150 m of each other are linked into one site. Confidence counts the independent sources that agree: 3 = high, 2 = medium, 1 = low (lowered if names disagree).</dd>
+          <dt>Result</dt><dd>Virginia: <span data-n="groups.va.confidence.high"></span> high, <span data-n="groups.va.confidence.medium"></span> medium, <span data-n="groups.va.confidence.low"></span> low. Low means “found by one source”, not “wrong”. The website shows this “how sure” label on every site.</dd>
+          <dt>Class topic</dt><dd>Data quality and veracity; keys.</dd></dl></div>
+
+        <div class="concept"><h3>4. Schema as a contract, and validation</h3><dl>
+          <dt>What</dt><dd>Every table has a written schema (columns, types, allowed values, keys) in <code>docs/03_schema.md</code> and <code>docs/schema_v2/</code>. A validator (the pandera library) checks each row before the build. Rows with errors are rejected and listed in a log, while rows with warnings are kept and flagged. Last run: 0 errors, 2 warnings.</dd>
+          <dt>Tables and keys</dt><dd><code>sites</code> (key <code>site_id</code>) ↔ <code>decision_site</code> (bridge) ↔ <code>decisions</code> → <code>commitments</code>, <code>public_voice</code>; plus <code>site_energy</code> and <code>site_context</code>.</dd>
+          <dt>Class topic</dt><dd>Schemas and keys; web scraping and validation.</dd></dl></div>
+
+        <div class="concept"><h3>5. Storage: Parquet, DuckDB, and a “long” table</h3><dl>
+          <dt>What</dt><dd>Tables are saved as Parquet (a columnar, typed, compressed format), with a CSV copy for spreadsheets. A DuckDB file has one SQL view per table, so you can ask, for example, <code>SELECT outcome, COUNT(*) FROM decisions GROUP BY outcome</code>. Site context is stored <em>long</em>, as one row per site × measure (<span data-n="tech.context_rows"></span> rows), not wide.</dd>
+          <dt>Why</dt><dd>Long format means a new measure is just new rows: the schema never has to change. Each row can carry its own unit, source and uncertainty note. A database server or MongoDB was not needed: the data is tabular, relational and fits on one laptop.</dd>
+          <dt>Class topic</dt><dd>JSON / Parquet / columnar storage; DuckDB vs SQLite vs pandas.</dd></dl></div>
+
+        <div class="concept"><h3>6. Spatial computing done correctly (code-based GIS)</h3><dl>
+          <dt>Grids (CRS)</dt><dd>Latitude and longitude are not metres. Distances are measured in each site’s own UTM zone, and areas and rasters in an equal-area grid (NAD83 Conus Albers, EPSG:5070). Web-map grids stretch areas about 1.65× at Loudoun’s latitude, so we never measure on them. Checked: Loudoun footprint area differs by only 0.034% between Albers and UTM.</dd>
+          <dt>Spatial index</dt><dd>“Nearest substation” uses an R-tree index (shapely STRtree). Without it, every site would be compared with every substation.</dd>
+          <dt>Rasters</dt><dd>A 500 m ring around each site’s outline. A 30 m pixel counts if its centre is inside the ring. The result is the share of pixels classed “developed”, for 13 years.</dd>
+          <dt>Population</dt><dd>Areal interpolation: people within 1 km are estimated from Census block groups, assuming people are spread evenly within each block group.</dd>
+          <dt>Class topic</dt><dd>Indexing; spatial data.</dd></dl></div>
+
+        <div class="concept"><h3>7. From PDF text to rows, with an AI tool on a leash</h3><dl>
+          <dt>What</dt><dd>County minutes are PDFs. An AI tool reads one document at a time and fills in the decision schema: date, body, outcome, vote, conditions. Every row must include an exact quote. A program then checks that the quote really appears in the document text (102 quotes checked).</dd>
+          <dt>Honest status</dt><dd>The rows are not yet checked by a person, so the website shows a “draft” note. Names of members of the public are never stored; only organisations and vote totals are.</dd>
+          <dt>Class topic</dt><dd>LLMs and agentic research; text search; privacy and ethics.</dd></dl></div>
+
+        <div class="concept"><h3>8. Reproducible and testable</h3><dl>
+          <dt>What</dt><dd>One command rebuilds everything. 97 automated tests (pytest) cover matching, grids, measures and the website files. Git tags mark each version (v1 = Loudoun only, v2 = Virginia + New York, v3 = this page). Places live in a config file, so adding a state is one new entry, not new code.</dd>
+          <dt>Polite collection</dt><dd>Every source’s robots.txt and terms were read and recorded before collection. Requests are rate-limited and retried with back-off, and runs resume where they stopped. Sources that block automated access (for example FEMA flood maps) were left for manual download, never bypassed.</dd>
+          <dt>Class topic</dt><dd>Web scraping and validation; data cascades.</dd></dl></div>
+      </section>
+
+      <section aria-labelledby="scale-h">
+        <h2 id="scale-h">How far does it scale?</h2>
+        <p><strong>Done:</strong> 2 states, <span data-n="totals.places"></span> counties/cities, <span data-n="totals.sites"></span> sites, <span data-n="tech.raw_gb"></span> GB raw, on one laptop with free tools. The full re-measure of all sites takes under a minute.</p>
+        <p><strong>For all 50 states (designed, not yet tested):</strong></p>
+        <ul class="plain">
+          <li><strong>Sites:</strong> many more. Run the same steps once per state, in parallel. That is the <em>map</em> step of MapReduce. Then combine the results (the <em>reduce</em> step).</li>
+          <li><strong>OpenStreetMap:</strong> use whole-state extract files instead of the Overpass API, whose public servers were unreliable in this project.</li>
+          <li><strong>Data volume:</strong> DuckDB on Parquet should still be enough. Spark would likely be needed only if land cover were measured for every building rather than every data center.</li>
+          <li><strong>Decisions:</strong> the slowest part is human checking of AI-coded rows, not computing.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="lim-h">
+        <h2 id="lim-h">Known limits</h2>
+        <ul class="plain">
+          <li>New York has no OpenStreetMap power data yet (the server was down), so its energy numbers say “No source”.</li>
+          <li>Open map data misses some data centers and includes some buildings that are not data centers.</li>
+          <li>The type of data center is unknown for every site, because no free source states it.</li>
+          <li>Water: we show nearby streams and the watershed, not water use, which is not public.</li>
+          <li>Land cover pixels can be wrong in a single year, so the trend matters more than any one year.</li>
+        </ul>
+        <p>Code and full documentation are kept in a private project repository; the decisions log records every choice and the alternatives considered.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="foot">
+    <p>A student research project · Big Data Management &amp; Analysis · NYU CUSP · December 2026.</p>
+    <p id="built" class="small"></p>
+  </footer>
+  <script>
+    fetch('data/story.json').then(function (r) { return r.json(); }).then(function (S) {
+      var get = function (o, p) { return p.split('.').reduce(function (a, k) { return a == null ? a : a[k]; }, o); };
+      document.querySelectorAll('[data-n]').forEach(function (e) { var v = get(S, e.getAttribute('data-n')); e.textContent = v == null ? 'No source' : Number(v).toLocaleString('en-US'); });
+      document.getElementById('built').textContent = 'Numbers computed from the pipeline on ' + S.built_at.slice(0, 10) + '.';
+    });
+  </script>
+</body>
+</html>
