@@ -1,0 +1,102 @@
+{
+ "version": "1.0.0",
+ "released": "2026-12-10",
+ "built_at": "2026-12-10T16:17:43+00:00",
+ "path": "data/release/v1.0.0/",
+ "tables": {
+  "sites": 483,
+  "site_measurements": 24633,
+  "decisions": 20,
+  "decision_site": 14,
+  "commitments": 22,
+  "public_voice": 22,
+  "policies": 8
+ },
+ "files": [
+  {
+   "name": "README.md",
+   "bytes": 2944,
+   "sha256": "c0d4e3c9fda94dc901d0c3f3c3b0a86654100a8eb85df36dfc30758f66df9266"
+  },
+  {
+   "name": "SHA256SUMS.txt",
+   "bytes": 1331,
+   "sha256": "9e66273956a1c6d9fb3fa628cab22f889161646e6c8e849f95786dd97baf3bd3"
+  },
+  {
+   "name": "commitments.csv",
+   "bytes": 49824,
+   "sha256": "ffb6c6b0354db9dd7226dc45371ea675d566e3d0d3d02f41842502b922eb8ae6"
+  },
+  {
+   "name": "commitments.parquet",
+   "bytes": 39067,
+   "sha256": "705e1bb72c7abc950fc14a2ad6527a005c2d46aa8e9a9fd165b2030a0ad9608c"
+  },
+  {
+   "name": "datapackage.json",
+   "bytes": 26102,
+   "sha256": "da302917d70266c42893f5ea92fec0dd063ffbfb452a2533dc094aceac16fc37"
+  },
+  {
+   "name": "decision_site.csv",
+   "bytes": 9250,
+   "sha256": "f4d3993f56b8da244d882707e16db831496893d4eecf42cf003ad68c8ce03735"
+  },
+  {
+   "name": "decision_site.parquet",
+   "bytes": 12032,
+   "sha256": "7615dae5731d5d503b44621237e8230978aceb2e6d7bb6503c129974b07efa9a"
+  },
+  {
+   "name": "decisions.csv",
+   "bytes": 28649,
+   "sha256": "e143949796af47455dc69d4e0a19f4acec5d2a86a170ef56da21dfc51d1560fd"
+  },
+  {
+   "name": "decisions.parquet",
+   "bytes": 33299,
+   "sha256": "c76d39d2914a98cd6f4ef94f0b792de570146b40efbac5eed0d9b8e6eb6f8fe5"
+  },
+  {
+   "name": "policies.csv",
+   "bytes": 12540,
+   "sha256": "74728b92b33420d93c889d758277916613629a5f2f0b6971056591f39c07fa4f"
+  },
+  {
+   "name": "policies.parquet",
+   "bytes": 24247,
+   "sha256": "14473775e453a0360d6d60768bc768a1f375e8a1da1c2cea3b9bbea5b893118c"
+  },
+  {
+   "name": "public_voice.csv",
+   "bytes": 16737,
+   "sha256": "13dad6b74c9f1879e3c168ab62b86e60a573087f1a23208cb283af211ce57a2f"
+  },
+  {
+   "name": "public_voice.parquet",
+   "bytes": 22381,
+   "sha256": "ae6622965438ebb518e11683ac5d60273309438cd28b9c50c2e6187bb4fb9ed3"
+  },
+  {
+   "name": "site_measurements.csv",
+   "bytes": 19480798,
+   "sha256": "38b7b7cc241381649eba4d24f9f393c7ae3181835c5ce37e339336d6f3803cba"
+  },
+  {
+   "name": "site_measurements.parquet",
+   "bytes": 188223,
+   "sha256": "5e0ad05c058094510843295b8412d01d590ce068d5aad8cd7823720028fa2d7b"
+  },
+  {
+   "name": "sites.csv",
+   "bytes": 650895,
+   "sha256": "f0ba02478bf00eb17ac9bd1670d6ce260db9a4c34e5d56ecd5a141d6458d1a3f"
+  },
+  {
+   "name": "sites.parquet",
+   "bytes": 144840,
+   "sha256": "57fe1babea6680833174e011bff73310072475bf24addd61893e65fda1b7e527"
+  }
+ ]
+}

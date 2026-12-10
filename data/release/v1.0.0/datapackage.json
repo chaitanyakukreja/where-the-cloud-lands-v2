@@ -1,0 +1,951 @@
+{
+ "name": "where-the-cloud-lands",
+ "title": "Where the Cloud Lands: data center sites, surroundings and local decisions",
+ "version": "1.0.0",
+ "created": "2026-12-10",
+ "homepage": "https://chaitanyakukreja.github.io/where-the-cloud-lands-v2/",
+ "description": "Open, source-backed tables about data center sites in Virginia and New York: where they are, what surrounds them, and the public decisions and promises tied to them. Every row names its source. Missing values are left empty with the reason; nothing is estimated.",
+ "licenses": [
+  {
+   "name": "ODbL-1.0",
+   "title": "Open Database License 1.0 (for content derived from OpenStreetMap)",
+   "path": "https://opendatacommons.org/licenses/odbl/1-0/"
+  }
+ ],
+ "sources": [
+  {
+   "title": "OpenStreetMap contributors",
+   "path": "https://www.openstreetmap.org/copyright"
+  },
+  {
+   "title": "Overture Maps Foundation",
+   "path": "https://docs.overturemaps.org/attribution/"
+  },
+  {
+   "title": "U.S. EPA ECHO",
+   "path": "https://echo.epa.gov/"
+  },
+  {
+   "title": "USGS Annual NLCD; USGS Watershed Boundary Dataset",
+   "path": "https://www.usgs.gov/"
+  },
+  {
+   "title": "U.S. Census Bureau (2020 Census, ACS 2024 5-year)",
+   "path": "https://www.census.gov/"
+  },
+  {
+   "title": "U.S. EIA Form EIA-860 (2025)",
+   "path": "https://www.eia.gov/electricity/data/eia860/"
+  },
+  {
+   "title": "NCES school locations",
+   "path": "https://nces.ed.gov/programs/edge/"
+  },
+  {
+   "title": "Loudoun County, VA public meeting records and GIS",
+   "path": "https://www.loudoun.gov/"
+  }
+ ],
+ "resources": [
+  {
+   "name": "sites",
+   "description": "One row per data center site found in open data (OpenStreetMap, Overture Maps, EPA ECHO), matched within 150 m.",
+   "rows": 483,
+   "path": "sites.parquet",
+   "format": "parquet",
+   "alternate_csv": "sites.csv",
+   "schema": {
+    "fields": [
+     {
+      "name": "site_id",
+      "type": "string",
+      "description": "VA-LOU-S-0001; Primary key"
+     },
+     {
+      "name": "site_name",
+      "type": "string",
+      "description": "As it appears in a source; e.g. a campus name"
+     },
+     {
+      "name": "operator_name",
+      "type": "string",
+      "description": "As it appears in a source; Do not normalize company names without a rule"
+     },
+     {
+      "name": "address",
+      "type": "string"
+     },
+     {
+      "name": "state",
+      "type": "string",
+      "description": "USPS code"
+     },
+     {
+      "name": "state_fips",
+      "type": "string",
+      "description": "State FIPS code"
+     },
+     {
+      "name": "place_fips",
+      "type": "string",
+      "description": "County (place) FIPS code"
+     },
+     {
+      "name": "place_name",
+      "type": "string",
+      "description": "County or borough name"
+     },
+     {
+      "name": "place_kind",
+      "type": "string",
+      "description": "Kind of place"
+     },
+     {
+      "name": "county_name",
+      "type": "string"
+     },
+     {
+      "name": "county_fips",
+      "type": "string",
+      "description": "51107; Text, not integer (keeps leading zeros)"
+     },
+     {
+      "name": "lat",
+      "type": "number",
+      "description": "Latitude of the site point (WGS84)"
+     },
+     {
+      "name": "lon",
+      "type": "number",
+      "description": "Longitude of the site point (WGS84)"
+     },
+     {
+      "name": "measure_crs",
+      "type": "string",
+      "description": "Coordinate system used to measure distances (the site's UTM zone)"
+     },
+     {
+      "name": "area_crs",
+      "type": "string",
+      "description": "Coordinate system used for areas (equal-area)"
+     },
+     {
+      "name": "footprint_area_m2",
+      "type": "number",
+      "description": "Sum of matched building footprints"
+     },
+     {
+      "name": "status",
+      "type": "string",
+      "description": "operating, under_construction, approved_not_built, proposed, denied, withdrawn, unknown; As of status_as_of"
+     },
+     {
+      "name": "status_as_of",
+      "type": "string"
+     },
+     {
+      "name": "overture_ids",
+      "type": "string"
+     },
+     {
+      "name": "osm_ids",
+      "type": "string",
+      "description": "e.g. way/123"
+     },
+     {
+      "name": "echo_registry_id",
+      "type": "string"
+     },
+     {
+      "name": "n_sources",
+      "type": "integer",
+      "description": "1\u20134; How many independent sources found it"
+     },
+     {
+      "name": "site_confidence",
+      "type": "string",
+      "description": "high, medium, low; See codebook"
+     },
+     {
+      "name": "dc_archetype",
+      "type": "string",
+      "description": "Data center type, only where a source states it; otherwise empty"
+     },
+     {
+      "name": "dc_archetype_secondary",
+      "type": "string",
+      "description": "Second type, only with evidence"
+     },
+     {
+      "name": "dc_archetype_evidence",
+      "type": "string",
+      "description": "Source for the type"
+     },
+     {
+      "name": "dc_archetype_confidence",
+      "type": "string",
+      "description": "How sure the type is"
+     },
+     {
+      "name": "other_tags",
+      "type": "string",
+      "description": "Other tags from the sources"
+     },
+     {
+      "name": "other_tags_evidence",
+      "type": "string",
+      "description": "Source for other tags"
+     },
+     {
+      "name": "source_url",
+      "type": "string",
+      "description": "Exact URL of the document or record"
+     },
+     {
+      "name": "source_doc_type",
+      "type": "string",
+      "description": "minutes, agenda, staff_report, ordinance, resolution, action_summary, video, dataset_record, news, other"
+     },
+     {
+      "name": "source_page",
+      "type": "string",
+      "description": "Page number(s) or section in the document, e.g. \"14\" or \"14-15\""
+     },
+     {
+      "name": "source_quote",
+      "type": "string",
+      "description": "Exact sentence(s) supporting the row"
+     },
+     {
+      "name": "retrieved_at",
+      "type": "datetime",
+      "description": "When the document was downloaded"
+     },
+     {
+      "name": "raw_sha256",
+      "type": "string",
+      "description": "Hash of the raw file in data/raw/"
+     },
+     {
+      "name": "coded_by",
+      "type": "string",
+      "description": "human:chaitanya or agent:<name>@<version>"
+     },
+     {
+      "name": "coded_at",
+      "type": "datetime",
+      "description": "When the row was created"
+     },
+     {
+      "name": "verification_status",
+      "type": "string",
+      "description": "unverified, auto_checked, human_verified, disputed"
+     },
+     {
+      "name": "notes",
+      "type": "string",
+      "description": "Free text, especially to explain nulls or uncertainty"
+     },
+     {
+      "name": "evidence",
+      "type": "string",
+      "description": "The source records that found this site (JSON)"
+     },
+     {
+      "name": "match_notes",
+      "type": "string",
+      "description": "How the source records were matched into one site"
+     }
+    ]
+   }
+  },
+  {
+   "name": "site_measurements",
+   "description": "What surrounds each site: land cover by year, grid distances, power plants, Census, schools, watershed. One row per site, measure and year.",
+   "rows": 24633,
+   "path": "site_measurements.parquet",
+   "format": "parquet",
+   "alternate_csv": "site_measurements.csv",
+   "schema": {
+    "fields": [
+     {
+      "name": "site_id",
+      "type": "string",
+      "description": "VA-LOU-S-0001; Primary key"
+     },
+     {
+      "name": "measure",
+      "type": "string",
+      "description": "Machine name of the measurement"
+     },
+     {
+      "name": "lens",
+      "type": "string",
+      "description": "Theme: land, energy, water, community"
+     },
+     {
+      "name": "label",
+      "type": "string",
+      "description": "Plain label of the measurement"
+     },
+     {
+      "name": "year",
+      "type": "integer",
+      "description": "Year the value refers to (land cover), else empty"
+     },
+     {
+      "name": "value",
+      "type": "number",
+      "description": "Number (empty if not available)"
+     },
+     {
+      "name": "value_text",
+      "type": "string",
+      "description": "Text value where the value is a name"
+     },
+     {
+      "name": "unit",
+      "type": "string",
+      "description": "Unit of value"
+     },
+     {
+      "name": "uncertainty_note",
+      "type": "string",
+      "description": "Why a value is missing or how uncertain it is"
+     },
+     {
+      "name": "crs",
+      "type": "string",
+      "description": "Coordinate system used for this measurement"
+     },
+     {
+      "name": "source_url",
+      "type": "string",
+      "description": "Exact URL of the document or record"
+     },
+     {
+      "name": "source_label",
+      "type": "string",
+      "description": "Which dataset the value comes from"
+     },
+     {
+      "name": "retrieved_at",
+      "type": "string",
+      "description": "When the document was downloaded"
+     },
+     {
+      "name": "method",
+      "type": "string",
+      "description": "How it was computed"
+     },
+     {
+      "name": "target_name",
+      "type": "string",
+      "description": "The thing measured to (e.g. the nearest substation)"
+     },
+     {
+      "name": "target_lonlat",
+      "type": "string",
+      "description": "Location of that thing (lon, lat)"
+     }
+    ]
+   }
+  },
+  {
+   "name": "decisions",
+   "description": "Public votes and recommendations on data center applications, coded from official minutes, each with an exact quote.",
+   "rows": 20,
+   "path": "decisions.parquet",
+   "format": "parquet",
+   "alternate_csv": "decisions.csv",
+   "schema": {
+    "fields": [
+     {
+      "name": "decision_id",
+      "type": "string",
+      "description": "VA-LOU-D-0001; Primary key"
+     },
+     {
+      "name": "jurisdiction_name",
+      "type": "string",
+      "description": "e.g. Loudoun County"
+     },
+     {
+      "name": "jurisdiction_fips",
+      "type": "string",
+      "description": "County FIPS code of the deciding government"
+     },
+     {
+      "name": "state",
+      "type": "string",
+      "description": "USPS code"
+     },
+     {
+      "name": "decision_body",
+      "type": "string",
+      "description": "As named in the source; e.g. \"Board of Supervisors\""
+     },
+     {
+      "name": "body_type",
+      "type": "string",
+      "description": "governing_body, planning_commission, zoning_board, staff_administrative, court, other"
+     },
+     {
+      "name": "case_number",
+      "type": "string",
+      "description": "As in source; Key for linking to sites"
+     },
+     {
+      "name": "application_name",
+      "type": "string",
+      "description": "As in source"
+     },
+     {
+      "name": "applicant_name",
+      "type": "string",
+      "description": "As in source; Organization, not individuals"
+     },
+     {
+      "name": "decision_type",
+      "type": "string",
+      "description": "rezoning, special_exception, conditional_use, site_plan, variance, zoning_text_amendment, comprehensive_plan_amendment, proffer_amendment, tax_incentive, other"
+     },
+     {
+      "name": "action_type",
+      "type": "string",
+      "description": "final_decision, recommendation, deferral, public_hearing_only"
+     },
+     {
+      "name": "outcome",
+      "type": "string",
+      "description": "approved, approved_with_conditions, denied, withdrawn, deferred, recommended_approval, recommended_denial, no_action, unknown"
+     },
+     {
+      "name": "decision_date",
+      "type": "string",
+      "description": "Meeting date of the action"
+     },
+     {
+      "name": "vote_yes",
+      "type": "number",
+      "description": "Votes in favour (from the minutes)"
+     },
+     {
+      "name": "vote_no",
+      "type": "number",
+      "description": "Votes against"
+     },
+     {
+      "name": "vote_abstain",
+      "type": "number",
+      "description": "Abstentions"
+     },
+     {
+      "name": "vote_absent",
+      "type": "number",
+      "description": "Members absent"
+     },
+     {
+      "name": "acreage",
+      "type": "number",
+      "description": "As stated"
+     },
+     {
+      "name": "proposed_building_sqft",
+      "type": "number",
+      "description": "As stated"
+     },
+     {
+      "name": "proposed_power_mw",
+      "type": "number",
+      "description": "As stated; often absent"
+     },
+     {
+      "name": "n_commitments",
+      "type": "number",
+      "description": "Count of rows in commitments"
+     },
+     {
+      "name": "summary_neutral",
+      "type": "string",
+      "description": "\u2264 300 chars; Neutral description, see ethics doc"
+     },
+     {
+      "name": "source_url",
+      "type": "string",
+      "description": "Exact URL of the document or record"
+     },
+     {
+      "name": "source_doc_type",
+      "type": "string",
+      "description": "minutes, agenda, staff_report, ordinance, resolution, action_summary, video, dataset_record, news, other"
+     },
+     {
+      "name": "source_page",
+      "type": "string",
+      "description": "Page number(s) or section in the document, e.g. \"14\" or \"14-15\""
+     },
+     {
+      "name": "source_quote",
+      "type": "string",
+      "description": "Exact sentence(s) supporting the row"
+     },
+     {
+      "name": "retrieved_at",
+      "type": "datetime",
+      "description": "When the document was downloaded"
+     },
+     {
+      "name": "raw_sha256",
+      "type": "string",
+      "description": "Hash of the raw file in data/raw/"
+     },
+     {
+      "name": "coded_by",
+      "type": "string",
+      "description": "human:chaitanya or agent:<name>@<version>"
+     },
+     {
+      "name": "coded_at",
+      "type": "datetime",
+      "description": "When the row was created"
+     },
+     {
+      "name": "verification_status",
+      "type": "string",
+      "description": "unverified, auto_checked, human_verified, disputed"
+     },
+     {
+      "name": "notes",
+      "type": "string",
+      "description": "Free text, especially to explain nulls or uncertainty"
+     }
+    ]
+   }
+  },
+  {
+   "name": "decision_site",
+   "description": "Links between decisions and sites, with how each link was made and how sure it is.",
+   "rows": 14,
+   "path": "decision_site.parquet",
+   "format": "parquet",
+   "alternate_csv": "decision_site.csv",
+   "schema": {
+    "fields": [
+     {
+      "name": "decision_id",
+      "type": "string",
+      "description": "VA-LOU-D-0001; Primary key"
+     },
+     {
+      "name": "site_id",
+      "type": "string",
+      "description": "VA-LOU-S-0001; Primary key"
+     },
+     {
+      "name": "link_method",
+      "type": "string",
+      "description": "case_number, parcel_id, address, name_match, manual"
+     },
+     {
+      "name": "link_confidence",
+      "type": "string",
+      "description": "high, medium, low"
+     },
+     {
+      "name": "source_url",
+      "type": "string",
+      "description": "Exact URL of the document or record"
+     },
+     {
+      "name": "source_doc_type",
+      "type": "string",
+      "description": "minutes, agenda, staff_report, ordinance, resolution, action_summary, video, dataset_record, news, other"
+     },
+     {
+      "name": "source_page",
+      "type": "string",
+      "description": "Page number(s) or section in the document, e.g. \"14\" or \"14-15\""
+     },
+     {
+      "name": "source_quote",
+      "type": "string",
+      "description": "Exact sentence(s) supporting the row"
+     },
+     {
+      "name": "retrieved_at",
+      "type": "datetime",
+      "description": "When the document was downloaded"
+     },
+     {
+      "name": "raw_sha256",
+      "type": "string",
+      "description": "Hash of the raw file in data/raw/"
+     },
+     {
+      "name": "coded_by",
+      "type": "string",
+      "description": "human:chaitanya or agent:<name>@<version>"
+     },
+     {
+      "name": "coded_at",
+      "type": "datetime",
+      "description": "When the row was created"
+     },
+     {
+      "name": "verification_status",
+      "type": "string",
+      "description": "unverified, auto_checked, human_verified, disputed"
+     },
+     {
+      "name": "notes",
+      "type": "string",
+      "description": "Free text, especially to explain nulls or uncertainty"
+     }
+    ]
+   }
+  },
+  {
+   "name": "commitments",
+   "description": "Promises (proffers and conditions) made by applicants in approved cases, each with an exact quote and page.",
+   "rows": 22,
+   "path": "commitments.parquet",
+   "format": "parquet",
+   "alternate_csv": "commitments.csv",
+   "schema": {
+    "fields": [
+     {
+      "name": "commitment_id",
+      "type": "string",
+      "description": "VA-LOU-C-0001; PK"
+     },
+     {
+      "name": "decision_id",
+      "type": "string",
+      "description": "VA-LOU-D-0001; Primary key"
+     },
+     {
+      "name": "kind",
+      "type": "string",
+      "description": "condition (imposed by the body), commitment (offered by applicant, e.g. a proffer), unclear"
+     },
+     {
+      "name": "category",
+      "type": "string",
+      "description": "noise, setback_buffer, screening_landscaping, building_design, height, water_use, power_infrastructure, generators_emissions, traffic_roads, stormwater, lighting, monetary_contribution, community_benefit, phasing, other; One primary category (D-05)"
+     },
+     {
+      "name": "text_verbatim",
+      "type": "string",
+      "description": "Exact text"
+     },
+     {
+      "name": "text_summary",
+      "type": "string",
+      "description": "\u2264 200 chars, neutral"
+     },
+     {
+      "name": "quantitative_value",
+      "type": "number",
+      "description": "e.g. 60 (dBA), 200 (ft)"
+     },
+     {
+      "name": "quantitative_unit",
+      "type": "string"
+     },
+     {
+      "name": "source_url",
+      "type": "string",
+      "description": "Exact URL of the document or record"
+     },
+     {
+      "name": "source_doc_type",
+      "type": "string",
+      "description": "minutes, agenda, staff_report, ordinance, resolution, action_summary, video, dataset_record, news, other"
+     },
+     {
+      "name": "source_page",
+      "type": "string",
+      "description": "Page number(s) or section in the document, e.g. \"14\" or \"14-15\""
+     },
+     {
+      "name": "source_quote",
+      "type": "string",
+      "description": "Exact sentence(s) supporting the row"
+     },
+     {
+      "name": "retrieved_at",
+      "type": "datetime",
+      "description": "When the document was downloaded"
+     },
+     {
+      "name": "raw_sha256",
+      "type": "string",
+      "description": "Hash of the raw file in data/raw/"
+     },
+     {
+      "name": "coded_by",
+      "type": "string",
+      "description": "human:chaitanya or agent:<name>@<version>"
+     },
+     {
+      "name": "coded_at",
+      "type": "datetime",
+      "description": "When the row was created"
+     },
+     {
+      "name": "verification_status",
+      "type": "string",
+      "description": "unverified, auto_checked, human_verified, disputed"
+     },
+     {
+      "name": "notes",
+      "type": "string",
+      "description": "Free text, especially to explain nulls or uncertainty"
+     }
+    ]
+   }
+  },
+  {
+   "name": "public_voice",
+   "description": "How many people spoke or wrote for or against, and their themes, per decision. Counts only; no names of members of the public.",
+   "rows": 22,
+   "path": "public_voice.parquet",
+   "format": "parquet",
+   "alternate_csv": "public_voice.csv",
+   "schema": {
+    "fields": [
+     {
+      "name": "voice_id",
+      "type": "string",
+      "description": "VA-LOU-V-0001; PK"
+     },
+     {
+      "name": "decision_id",
+      "type": "string",
+      "description": "VA-LOU-D-0001; Primary key"
+     },
+     {
+      "name": "channel",
+      "type": "string",
+      "description": "in_person_hearing, written_comment, petition, online_portal, other"
+     },
+     {
+      "name": "n_total",
+      "type": "number",
+      "description": "Total speakers/comments, if countable"
+     },
+     {
+      "name": "n_support",
+      "type": "number",
+      "description": "People who spoke or wrote in support"
+     },
+     {
+      "name": "n_oppose",
+      "type": "number",
+      "description": "People who spoke or wrote against"
+     },
+     {
+      "name": "n_neutral_or_mixed",
+      "type": "number",
+      "description": "People neutral or mixed"
+     },
+     {
+      "name": "n_unclear",
+      "type": "number",
+      "description": "People whose position the record does not make clear"
+     },
+     {
+      "name": "themes",
+      "type": "string",
+      "description": "noise, water, power_lines, energy_supply, traffic, viewshed, property_values, tax_revenue, jobs, environment, historic_rural_character, process_transparency, other"
+     },
+     {
+      "name": "organizations",
+      "type": "string",
+      "description": "Named organizations that spoke; Organizations only"
+     },
+     {
+      "name": "record_type",
+      "type": "string",
+      "description": "speaker_list, summary_only, count_only, video_only, none_recorded; How the source records voice"
+     },
+     {
+      "name": "source_url",
+      "type": "string",
+      "description": "Exact URL of the document or record"
+     },
+     {
+      "name": "source_doc_type",
+      "type": "string",
+      "description": "minutes, agenda, staff_report, ordinance, resolution, action_summary, video, dataset_record, news, other"
+     },
+     {
+      "name": "source_page",
+      "type": "string",
+      "description": "Page number(s) or section in the document, e.g. \"14\" or \"14-15\""
+     },
+     {
+      "name": "source_quote",
+      "type": "string",
+      "description": "Exact sentence(s) supporting the row"
+     },
+     {
+      "name": "retrieved_at",
+      "type": "datetime",
+      "description": "When the document was downloaded"
+     },
+     {
+      "name": "raw_sha256",
+      "type": "string",
+      "description": "Hash of the raw file in data/raw/"
+     },
+     {
+      "name": "coded_by",
+      "type": "string",
+      "description": "human:chaitanya or agent:<name>@<version>"
+     },
+     {
+      "name": "coded_at",
+      "type": "datetime",
+      "description": "When the row was created"
+     },
+     {
+      "name": "verification_status",
+      "type": "string",
+      "description": "unverified, auto_checked, human_verified, disputed"
+     },
+     {
+      "name": "notes",
+      "type": "string",
+      "description": "Free text, especially to explain nulls or uncertainty"
+     }
+    ]
+   }
+  },
+  {
+   "name": "policies",
+   "description": "County data center policies (plan and zoning amendments, pauses), each with an exact quote.",
+   "rows": 8,
+   "path": "policies.parquet",
+   "format": "parquet",
+   "alternate_csv": "policies.csv",
+   "schema": {
+    "fields": [
+     {
+      "name": "policy_id",
+      "type": "string",
+      "description": "VA-LOU-P-0001 (PK)"
+     },
+     {
+      "name": "jurisdiction_name",
+      "type": "string",
+      "description": "e.g. Loudoun County"
+     },
+     {
+      "name": "jurisdiction_fips",
+      "type": "string",
+      "description": "County FIPS code of the deciding government"
+     },
+     {
+      "name": "state",
+      "type": "string",
+      "description": "USPS code"
+     },
+     {
+      "name": "policy_type",
+      "type": "string",
+      "description": "zoning_text_amendment, moratorium, comprehensive_plan, design_standards, tax_incentive, noise_ordinance, other"
+     },
+     {
+      "name": "title",
+      "type": "string",
+      "description": "As in source"
+     },
+     {
+      "name": "status",
+      "type": "string",
+      "description": "operating, under_construction, approved_not_built, proposed, denied, withdrawn, unknown; As of status_as_of"
+     },
+     {
+      "name": "date_introduced",
+      "type": "string",
+      "description": "Date the policy was introduced"
+     },
+     {
+      "name": "date_adopted",
+      "type": "string",
+      "description": "Date it was adopted"
+     },
+     {
+      "name": "date_effective",
+      "type": "string",
+      "description": "Date it takes effect"
+     },
+     {
+      "name": "summary_neutral",
+      "type": "string",
+      "description": "\u2264 300 chars; Neutral description, see ethics doc"
+     },
+     {
+      "name": "related_decision_id",
+      "type": "string",
+      "description": "FK \u2192 decisions if adopted via a recorded vote"
+     },
+     {
+      "name": "source_url",
+      "type": "string",
+      "description": "Exact URL of the document or record"
+     },
+     {
+      "name": "source_doc_type",
+      "type": "string",
+      "description": "minutes, agenda, staff_report, ordinance, resolution, action_summary, video, dataset_record, news, other"
+     },
+     {
+      "name": "source_page",
+      "type": "string",
+      "description": "Page number(s) or section in the document, e.g. \"14\" or \"14-15\""
+     },
+     {
+      "name": "source_quote",
+      "type": "string",
+      "description": "Exact sentence(s) supporting the row"
+     },
+     {
+      "name": "retrieved_at",
+      "type": "datetime",
+      "description": "When the document was downloaded"
+     },
+     {
+      "name": "raw_sha256",
+      "type": "string",
+      "description": "Hash of the raw file in data/raw/"
+     },
+     {
+      "name": "coded_by",
+      "type": "string",
+      "description": "human:chaitanya or agent:<name>@<version>"
+     },
+     {
+      "name": "coded_at",
+      "type": "datetime",
+      "description": "When the row was created"
+     },
+     {
+      "name": "verification_status",
+      "type": "string",
+      "description": "unverified, auto_checked, human_verified, disputed"
+     },
+     {
+      "name": "notes",
+      "type": "string",
+      "description": "Free text, especially to explain nulls or uncertainty"
+     }
+    ]
+   }
+  }
+ ],
+ "x_licence_note": "Content derived from OpenStreetMap is under ODbL 1.0 (share-alike, attribution). A licence for the project's own coding (decisions, commitments, public_voice, policies) has not yet been chosen; until then, please cite the project and link to the source of each row.",
+ "x_verification_note": "Rows coded by an AI agent carry coded_by = agent:... and verification_status = unverified until a person checks them."
+}

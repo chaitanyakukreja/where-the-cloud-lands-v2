@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download the data · Where the cloud lands</title>
+<meta name="claude:search" content="Download page for the Where the Cloud Lands open data release: seven tables about data center sites in Virginia and New York (sites, site measurements, decisions, decision-site links, builder commitments, public voice counts, policies) as Parquet and CSV, with a data dictionary, checksums, licence and citation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#1d1d1f;--soft:#6b6570;--line:#ebe6ef;--panel:#f7f4fa;--tint:#f1eaf7;--v:#57068C;--green:#2f7a52;--greenbg:#eaf5ee;--amber:#9a6a00;--amberbg:#fdf5e2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.55 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.12;margin:0}
+a{color:var(--v)}
+nav.top{position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line);background:rgba(255,255,255,.92);backdrop-filter:blur(12px)}
+nav.top .in{display:flex;align-items:center;gap:20px;height:52px;padding:0 max(2vw,16px);overflow-x:auto}
+nav.top .brand{font-weight:600;margin-right:auto;white-space:nowrap;color:var(--ink);text-decoration:none}
+nav.top a{color:var(--ink);text-decoration:none;font-size:14px;white-space:nowrap;opacity:.75}
+nav.top a.on{opacity:1;color:var(--v);font-weight:600}
+main{max-width:980px;margin:0 auto;padding:56px max(4vw,18px) 96px}
+.kicker{color:var(--v);font-weight:600;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
+h1{font-size:clamp(36px,6vw,56px);margin-top:8px}
+.lead{font-size:20px;color:#3d3842;max-width:720px;margin-top:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.meta span{background:var(--tint);color:#3b1157;border-radius:99px;padding:5px 12px;font-size:14px;font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:var(--v);color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+.btn.ghost{background:#fff;color:var(--v);box-shadow:inset 0 0 0 1.5px var(--v)}
+section{margin-top:56px}
+h2{font-size:28px;margin-bottom:14px}
+.cards{display:grid;gap:12px}
+.card{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:#fff;animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.card .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px}
+.card h3{font-size:20px;font-family:ui-monospace,Menlo,monospace;letter-spacing:0}
+.rows{color:var(--soft);font-size:14px}
+.card p{margin:6px 0 12px;color:#3d3842}
+.dl{display:flex;flex-wrap:wrap;gap:8px}
+details{margin-top:12px}
+summary{cursor:pointer;font-size:14px;color:var(--v);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:600}
+td code{font-size:13px}
+.note{border-radius:16px;padding:16px 18px;margin-top:12px}
+.note.warn{background:var(--amberbg);color:#4d3a00}
+.note.ok{background:var(--greenbg);color:#1d4d33}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;overflow-x:auto;font-size:13.5px;line-height:1.5}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.key{background:var(--panel);border-radius:14px;padding:14px 16px;font-size:15px}
+.key b{display:block;font-family:ui-monospace,Menlo,monospace;color:var(--v);margin-bottom:4px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
+</style>
+</head>
+<body>
+<nav class="top"><div class="in">
+<a class="brand" href="index.html">Where the cloud lands</a>
+<a href="index.html">The story</a><a href="sites.html">Every site</a><a class="on" href="data.html">Data</a><a href="tech.html">How it was built</a>
+</div></nav>
+<main>
+<p class="kicker">Open data</p>
+<h1>Download the data</h1>
+<p class="lead">Every table behind this site, free to download and reuse. Each row names its public source. Where a fact is not public, the cell is empty and says why. Nothing is estimated.</p>
+<div class="meta" id="meta"><span>Loading release…</span></div>
+
+<section>
+<h2>The tables</h2>
+<div class="cards" id="tables"></div>
+</section>
+
+<section>
+<h2>How the tables fit together</h2>
+<div class="keys">
+<div class="key"><b>site_id</b>joins <i>sites</i>, <i>site_measurements</i> and <i>decision_site</i></div>
+<div class="key"><b>decision_id</b>joins <i>decisions</i>, <i>decision_site</i>, <i>commitments</i> and <i>public_voice</i></div>
+<div class="key"><b>IDs never change</b>Each site keeps its ID in every future release, so other projects can link to it.</div>
+</div>
+</section>
+
+<section>
+<h2>Read this before using</h2>
+<div class="note warn"><b>Not public anywhere, so not here:</b> electricity use, water use and data center type (AI, cloud, colocation…) of individual sites.</div>
+<div class="note warn"><b>AI-coded rows are drafts.</b> Decisions, promises and public-comment counts were read from official minutes by an AI tool; code checked that every quote is in the PDF. Rows say <code>verification_status = unverified</code> until a person checks them.</div>
+<div class="note warn"><b>Proxies, not direct measures:</b> built land, hard surface (heat) and distance to the grid point at impacts but are not the impacts themselves.</div>
+<div class="note ok"><b>No names of members of the public.</b> Public comments are counts and themes only.</div>
+</section>
+
+<section>
+<h2>Query it without downloading</h2>
+<p>With <a href="https://duckdb.org/" target="_blank" rel="noopener">DuckDB</a> (free), read the files straight from this site:</p>
+<pre id="sql"></pre>
+</section>
+
+<section>
+<h2>Check your copy</h2>
+<p>Each file has a fingerprint (SHA-256). If your file's fingerprint matches, it is complete and unchanged.</p>
+<p><a class="btn ghost" id="sums" href="#">Fingerprints (SHA256SUMS.txt)</a> <a class="btn ghost" id="pkg" href="#">Full data dictionary (datapackage.json)</a></p>
+</section>
+
+<section>
+<h2>Licence and how to cite</h2>
+<p>Contains information from OpenStreetMap © OpenStreetMap contributors, available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License (ODbL 1.0)</a>; content derived from it is shared under the same licence. Also uses Overture Maps, U.S. federal data (EPA, USGS, Census, EIA, NCES) and Loudoun County public records. A licence for the project's own coded tables has not yet been chosen; until then, please cite the project and the source of each row.</p>
+<pre id="cite"></pre>
+<p>Spotted a mistake or have a source we missed? Every fix needs a public source, and a person checks it before it is added.</p>
+</section>
+</main>
+<script>
+{
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mb = b => b >= 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+const site = location.href.replace(/[^/]*$/, '');
+fetch('data/release/latest.json', {cache: 'no-store'}).then(r => r.json()).then(L => {
+  const base = L.path;
+  const size = Object.fromEntries(L.files.map(f => [f.name, f.bytes]));
+  document.getElementById('meta').innerHTML = `<span>Version ${esc(L.version)}</span><span>Released ${esc(L.released)}</span><span>${Object.keys(L.tables).length} tables</span><span>Parquet + CSV</span>`;
+  document.getElementById('sums').href = base + 'SHA256SUMS.txt';
+  document.getElementById('pkg').href = base + 'datapackage.json';
+  document.getElementById('sql').textContent =
+`-- the 10 Virginia sites found by the most sources
+SELECT site_id, site_name, place_name, n_sources
+FROM '${site}${base}sites.parquet'
+WHERE state = 'VA'
+ORDER BY n_sources DESC LIMIT 10;
+
+-- every vote linked to a site, with its quote
+SELECT s.site_name, d.decision_date, d.decision_body, d.outcome, d.vote_yes, d.vote_no, d.source_quote
+FROM '${site}${base}decisions.parquet' d
+JOIN '${site}${base}decision_site.parquet' l USING (decision_id)
+JOIN '${site}${base}sites.parquet' s USING (site_id)
+ORDER BY d.decision_date;`;
+  document.getElementById('cite').textContent = `Chaitanya. (${L.released.slice(0, 4)}). Where the Cloud Lands (Version ${L.version}) [Data set]. NYU CUSP. ${site}data.html`;
+  return fetch(base + 'datapackage.json', {cache: 'no-store'}).then(r => r.json()).then(P => {
+    document.getElementById('tables').innerHTML = P.resources.map((t, i) => `<div class="card" style="animation-delay:${i * 60}ms">
+<div class="top"><h3>${esc(t.name)}</h3><span class="rows">${t.rows.toLocaleString('en-US')} rows · ${t.schema.fields.length} columns</span></div>
+<p>${esc(t.description)}</p>
+<div class="dl"><a class="btn" href="${base}${esc(t.path)}" download>Parquet · ${mb(size[t.path])}</a><a class="btn ghost" href="${base}${esc(t.alternate_csv)}" download>CSV · ${mb(size[t.alternate_csv])}</a></div>
+<details><summary>What each column means</summary><table><tr><th>Column</th><th>Type</th><th>Meaning</th></tr>${t.schema.fields.map(f => `<tr><td><code>${esc(f.name)}</code></td><td>${esc(f.type)}</td><td>${esc(f.description || '')}</td></tr>`).join('')}</table></details>
+</div>`).join('');
+  });
+}).catch(e => { document.getElementById('tables').innerHTML = '<p>The release list could not be loaded.</p>'; console.error(e); });
+}
+</script>
+</body>
+</html>
