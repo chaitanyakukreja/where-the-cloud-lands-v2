@@ -164,7 +164,7 @@ const num = n => Number(n).toLocaleString('en-US');
 const dist = m => m == null ? null : (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DEFAULT = 'VA-LOU-S-0228';
-const DATA_V = '48';   // bump when the data files change, so browsers fetch fresh copies
+const DATA_V = '49';   // bump when the data files change, so browsers fetch fresh copies
 const FIELD = 5351;   // one American football field with end zones, 360 x 160 ft, in m²
 let IDX = [], map, ready = false, current = null;
 
@@ -300,7 +300,9 @@ const ZONE_MEAN = {industrial: 'an area set aside for business and industry, whe
 
 function render(S) {
   const L = S.land, a = L.developed_pct[0], b = L.developed_pct[L.developed_pct.length - 1];
-  const conf = {high: 'Found by all 3 open maps', medium: 'Found by 2 of 3 open maps', low: 'Found by 1 of 3 open maps'}[S.confidence] || '';
+  const OPEN = ['OpenStreetMap', 'Overture Maps (places)', 'Overture Maps (buildings)', 'EPA permit records (ECHO)'];
+  const nOpen = new Set(S.found.filter(f => OPEN.includes(f.source)).map(f => f.source.split(' (')[0])).size;
+  const conf = nOpen ? `Found by ${nOpen === 3 ? 'all 3' : nOpen + ' of 3'} open sources (OpenStreetMap, Overture, EPA)` : 'Located from county application and parcel records';
   const sub = get(S.energy, 'Nearest substation'), line = get(S.energy, 'Nearest high-voltage power line'), plant = get(S.energy, 'Nearest power plant');
   const Z = S.zoning, C = S.community, H = S.heat;
   const fields = S.size.m2 ? S.size.m2 / FIELD : null;
@@ -312,7 +314,7 @@ function render(S) {
   const html = [];
   html.push(`<div class="hero rise"><h2>${esc(S.name || 'Unnamed site')}</h2>
 <p class="where">${esc(S.place)}, ${esc(S.state)}${S.operator && S.operator !== S.name ? ` · run by ${esc(S.operator)}` : ''}${S.name ? '' : ' · no name in the sources'}</p>
-<div class="pips">${[1, 2, 3].map(i => `<i class="${i <= S.n_sources ? 'on' : ''}"></i>`).join('')}<span>${conf}</span></div>
+<div class="pips">${nOpen ? [1, 2, 3].map(i => `<i class="${i <= nOpen ? 'on' : ''}"></i>`).join('') : '<i class="on"></i>'}<span>${conf}</span></div>
 <div class="glance">
 <div class="g"><div class="l">Building footprint</div><div class="n">${S.size.m2 ? num(Math.round(S.size.m2)) + ' m²' : '—'}</div><div class="s">${fields ? (fields >= 1 ? `about ${fields.toFixed(1)} football fields` : `about ${Math.round(fields * 100)}% of a football field`) : 'No outline found'}</div></div>
 <div class="g"><div class="l">Type</div><div class="n" style="color:var(--amber)">Not public</div><div class="s">No source says AI, cloud…</div></div>
