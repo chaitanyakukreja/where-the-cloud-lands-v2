@@ -164,6 +164,7 @@ const num = n => Number(n).toLocaleString('en-US');
 const dist = m => m == null ? null : (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DEFAULT = 'VA-LOU-S-0228';
+const DATA_V = '48';   // bump when the data files change, so browsers fetch fresh copies
 const FIELD = 5351;   // one American football field with end zones, 360 x 160 ft, in m²
 let IDX = [], map, ready = false, current = null;
 
@@ -181,7 +182,7 @@ const ICON = {
  data: '<ellipse cx="10" cy="5" rx="6" ry="2.5"/><path d="M4 5v10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V5M4 10c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5"/>'};
 const icon = k => `<span class="ic"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg></span>`;
 
-fetch('data/sites_index.json').then(r => r.json()).then(d => {
+fetch('data/sites_index.json?v=' + DATA_V).then(r => r.json()).then(d => {
   IDX = d.rows.map(r => Object.fromEntries(d.fields.map((f, i) => [f, r[i]])));
   initMap();
   open(location.hash.slice(1) || DEFAULT, false);
@@ -271,7 +272,8 @@ addEventListener('hashchange', () => open(location.hash.slice(1), false));
 function open(id, push = true) {
   if (!id || !IDX.some(s => s.id === id)) return;
   if (push && location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
-  fetch(`data/site/${encodeURIComponent(id)}.json`).then(r => r.json()).then(S => { current = S; render(S); drawSite(S); })
+  fetch(`data/site/${encodeURIComponent(id)}.json?v=${DATA_V}`).then(r => r.json()).then(S => {
+    for (const k of ['promises', 'voices', 'decisions', 'neighbours', 'energy', 'found', 'footprints']) S[k] = S[k] || []; current = S; render(S); drawSite(S); })
     .catch(() => $('#sheet').innerHTML = '<p class="empty">This site could not be loaded.</p>');
 }
 function spark(L) {
