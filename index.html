@@ -1,164 +1,459 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Where the Cloud Lands</title>
-  <meta name="description" content="483 data center sites in Virginia and New York: what land surrounds them, how close they sit to the power grid, and who decided. A student research project, NYU CUSP.">
-  <link rel="stylesheet" href="explore/vendor/maplibre/maplibre-gl.css">
-  <link rel="stylesheet" href="css/v3.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the cloud lands</title>
+<meta name="claude:search" content="A scrolling visual story about 483 data centers in Virginia and New York: where they are, how the land around them changed from 1985 to 2025, and how public votes approved them. Readers scroll through a map, a real satellite land-cover timelapse of Ashburn, Virginia, and a timeline of county votes, then a plain-language section on how the data was built. It looks like a product launch page in NYU violet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a calm, confident launch-page explainer for neighbours, not experts
+   IDEA the violet spreads: NYU violet is built land, so the brand colour is the finding
+   PICTURE the real 30 m satellite land-cover of an 8 km square in Ashburn, scrubbed 1985 to 2025 by scroll
+   COLOUR white ground, near-black ink, NYU violet #57068C leading, forest green and field sand from the picture
+   TYPE Inter Tight display + Inter text
+   LAYOUT laptop: big title over a full-width map, then sticky picture beside short steps; phone: picture pinned on top, steps below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0714);--ink:light-dark(#1d1d1f,#f5f2f7);--soft:light-dark(#6e6873,#b9b0c0);--line:light-dark(#e6e1ea,#2c2233);--panel:light-dark(#f6f3f8,#1a1020);--v:#57068C;--v2:light-dark(#57068C,#b98ae0);--vl:#a578c8;--green:#3e6e50;--sand:#ded2a0;--water:#6ea0cd;--orange:#d4641c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+h1{font-size:clamp(48px,9vw,128px);font-weight:700}
+h2{font-size:clamp(36px,5.4vw,72px);font-weight:700}
+h3{font-size:clamp(22px,2.2vw,28px);font-weight:600;line-height:1.2}
+p{margin:0}
+a{color:var(--v2)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.band{padding:clamp(56px,9vw,140px) 0}
+.lead{font-size:clamp(19px,1.9vw,24px);line-height:1.45;color:var(--soft);max-width:760px}
+.lead b,.step b{color:var(--ink);font-weight:600}
+nav.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:20px;height:52px;flex-wrap:nowrap;overflow-x:auto}
+nav.top .brand{font-weight:600;margin-right:auto;white-space:nowrap}
+nav.top a{color:var(--ink);text-decoration:none;font-size:14px;white-space:nowrap;opacity:.8}
+nav.top a:hover,nav.top a.on{opacity:1;color:var(--v2)}
+.hero{padding-top:clamp(32px,5vw,72px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(48px,6vw,88px)}
+.hero .lead{font-size:clamp(18px,1.5vw,21px)}
+.hero .mapbox{aspect-ratio:1/1.02;max-height:none;margin-top:0}
+.hero .chapters{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:28px}
+.hero .chapters a{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:baseline;padding:14px 18px;border-radius:16px}
+.hero .chapters h3{font-size:18px;margin:0}
+.hero .chapters p{grid-column:2}
+.hero h1 span{color:var(--v2)}
+.hero .lead{margin-top:24px}
+.mapbox{position:relative;margin-top:clamp(24px,4vw,48px);aspect-ratio:16/8.4;max-height:640px;width:100%}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+.ctx{fill:light-dark(#f7f5f9,#150c1b);stroke:light-dark(#e4dfe8,#2a2030);stroke-width:1;vector-effect:non-scaling-stroke}
+.county{fill:light-dark(#ece6f1,#2a1d33);stroke:light-dark(#fff,#140b19);stroke-width:.8;vector-effect:non-scaling-stroke}
+.county.hl{fill:light-dark(#dccbe8,#43285a)}
+.state{fill:none;stroke:light-dark(#b9a8c6,#6d5680);stroke-width:1.2;vector-effect:non-scaling-stroke}
+.dot{fill:var(--v2);stroke:var(--bg);stroke-width:1.2;vector-effect:non-scaling-stroke;transition:fill .5s}
+.maplab{font:600 13px Inter,sans-serif;fill:var(--soft);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.mapnote{position:absolute;left:0;bottom:0;font-size:14px;color:var(--soft)}
+.chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
+.chapters a{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border-radius:22px;padding:22px 24px;transition:transform .3s}
+.chapters a:hover{transform:translateY(-3px)}
+.chapters .n{font:600 15px Inter;color:var(--v2)}
+.chapters h3{margin:6px 0 4px}
+.chapters p{color:var(--soft);font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,64px);margin-top:48px}
+.fig1 .big{font:700 clamp(56px,7.5vw,104px)/1 'Inter Tight',Inter,sans-serif;letter-spacing:-.03em;color:var(--v2)}
+.fig1 p{margin-top:14px;color:var(--soft)}
+.fig1 p b{color:var(--ink)}
+.kicker{font:600 15px Inter;color:var(--v2);margin-bottom:14px}
+.scrolly{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);margin-top:48px}
+.stick{position:sticky;top:76px;height:calc(100svh - 100px);max-height:760px;display:flex;flex-direction:column;justify-content:center}
+.steps{padding:20vh 0 30vh}
+.step{min-height:70vh;display:flex;flex-direction:column;justify-content:center;opacity:.28;transition:opacity .5s}
+.step.on{opacity:1}
+.step h3{margin-bottom:12px}
+.step p{color:var(--soft);font-size:18px;max-width:460px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:14px;color:var(--soft)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.landbox{position:relative;aspect-ratio:1;width:100%;max-width:min(640px,calc(100svh - 230px));margin:0 auto;border-radius:24px;overflow:hidden;background:var(--panel);box-shadow:0 1px 0 var(--line)}
+.landbox img{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0}
+.landbox .pins{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.landbox .pins.on{opacity:1}
+.landbox .pins span{position:absolute;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #1d1d1f}
+.yearbar{display:flex;align-items:baseline;justify-content:space-between;gap:16px;max-width:min(640px,calc(100svh - 230px));width:100%;margin:16px auto 0}
+.year{font:700 clamp(40px,4.5vw,64px)/1 'Inter Tight',Inter,sans-serif;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.built{text-align:right;color:var(--soft);font-size:15px}
+.built b{display:block;font:700 30px/1.1 'Inter Tight',Inter,sans-serif;color:var(--v2);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;max-width:min(640px,calc(100svh - 230px));margin:12px auto 0;display:block;accent-color:#57068C;height:28px}
+.panelrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:56px}
+.card{background:var(--panel);border-radius:24px;padding:clamp(22px,3vw,36px)}
+.card h3{margin-bottom:8px}
+.card .sub{color:var(--soft);font-size:15px;margin-bottom:22px}
+.db{display:grid;grid-template-columns:minmax(90px,max-content) minmax(0,1fr) max-content;gap:10px 14px;align-items:center;font-size:15px}
+.db .track{position:relative;height:28px}
+.db .track::before{content:"";position:absolute;left:0;right:0;top:13px;height:2px;background:var(--line)}
+.db .seg{position:absolute;top:12px;height:4px;background:var(--vl);border-radius:2px}
+.db .a,.db .b{position:absolute;top:7px;width:14px;height:14px;margin-left:-7px;border-radius:50%}
+.db .a{background:var(--sand);box-shadow:0 0 0 2px var(--bg)}
+.db .b{background:var(--v)}
+.db .val{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--soft)}
+.bars{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:8px 12px;align-items:center;font-size:15px}
+.bars .bar{height:22px;border-radius:6px;background:var(--line)}
+.bars .bar.near{background:var(--v)}
+.bars .n{font-variant-numeric:tabular-nums;color:var(--soft)}
+.tl{margin-top:24px}
+.tlr{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.tlr .nm{font-weight:600;font-size:15px}
+.tlr .ln{position:relative;height:28px}
+.tlr .ln::before{content:"";position:absolute;left:0;right:0;top:13px;height:2px;background:var(--line)}
+.mk{position:absolute;top:5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;border:2px solid var(--bg)}
+.mk.sq{border-radius:4px}
+.mk.yes{background:var(--v)}.mk.no{background:var(--orange)}.mk.wait{background:var(--bg);border:2.5px solid #8a8a8a}
+.tlaxis{display:grid;grid-template-columns:minmax(120px,220px) minmax(0,1fr);gap:14px;font-size:13px;color:var(--soft)}
+.tlaxis div{position:relative;height:18px}
+.tlaxis span{position:absolute;transform:translateX(-50%)}
+.versus{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:48px;align-items:stretch}
+.nyc{background:var(--v);color:#fff;border-radius:24px;padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.nyc .big{font:700 clamp(48px,5vw,72px)/1 'Inter Tight',Inter,sans-serif}
+.nyc p{color:#eadcf5}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:48px}
+.three .card p{color:var(--soft);font-size:16px}
+.route{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:48px}
+.station{background:var(--panel);border-radius:20px;padding:20px 22px;position:relative}
+.station .no{width:30px;height:30px;border-radius:50%;background:var(--v);color:#fff;font:600 14px/30px Inter;text-align:center;margin-bottom:12px}
+.station h3{font-size:20px;margin-bottom:6px}
+.station p{color:var(--soft);font-size:15px}
+.qa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2.4vw,28px);margin-top:48px}
+.qa .card h3{font-size:22px}
+.qa .card p{color:var(--soft);font-size:16px;margin-top:8px}
+.qa .card p b{color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:18px;margin-top:40px}
+.stats div b{display:block;font:700 clamp(32px,3.4vw,48px)/1.05 'Inter Tight',Inter,sans-serif;color:var(--v2);letter-spacing:-.02em}
+.stats div span{color:var(--soft);font-size:15px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-block;padding:14px 24px;border-radius:999px;background:var(--v);color:#fff;text-decoration:none;font-weight:600}
+.btn.ghost{background:transparent;color:var(--v2);box-shadow:inset 0 0 0 1.5px currentColor}
+footer{border-top:1px solid var(--line);padding:36px 0 56px;color:var(--soft);font-size:14px}
+footer p+p{margin-top:8px}
+.src{font-size:13px;color:var(--soft);margin-top:14px}
+@media(max-width:900px){
+ .hero{grid-template-columns:minmax(0,1fr)}
+ .hero .mapbox{aspect-ratio:1/0.9}
+ .scrolly{grid-template-columns:minmax(0,1fr)}
+ .stick{top:52px;height:auto;max-height:none;z-index:5;background:var(--bg);padding:10px 0}
+ .landbox,.yearbar,input[type=range]{max-width:min(100%,46svh)}
+ .stick{z-index:1}
+ .steps{position:relative;z-index:2;padding:30vh 0 20vh;pointer-events:none}
+ .step{min-height:0;margin:0 0 70vh;padding:18px 20px;border-radius:18px;background:color-mix(in srgb,var(--bg) 94%,transparent);box-shadow:0 8px 30px rgb(0 0 0/.12);opacity:1;pointer-events:auto}
+ .step:last-child{margin-bottom:10vh}
+ .panelrow,.versus,.qa{grid-template-columns:minmax(0,1fr)}
+ .route{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .chapters,.figs,.three{grid-template-columns:minmax(0,1fr)}
+ .mapbox{aspect-ratio:1/0.9}
+ .tlr,.tlaxis{grid-template-columns:96px minmax(0,1fr)}
+ .tlr .nm{font-size:13px}
+ nav.top .brand{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="top">
-    <p class="brand"><a href="./">Where the Cloud Lands</a></p>
-    <nav aria-label="Main">
-      <a href="./" aria-current="page">The story</a>
-      <a href="explore/">Explore every site</a>
-      <a href="tech.html">How it was built</a>
-    </nav>
-  </header>
+<nav class="top"><div class="wrap">
+<span class="brand">Where the cloud lands</span>
+<a href="#locate">Locate</a><a href="#measure">Measure</a><a href="#link">Link</a><a href="#meaning">Meaning</a><a href="#how">How it was built</a>
+</div></nav>
 
-  <main id="main" tabindex="-1">
-    <article>
-      <h1>Data centers are invisible until you look at what is around them</h1>
-      <p class="guide">This page is the short version (5 minutes). <strong>Explore every site</strong> opens any one of the 483 sites on its own page. <strong>How it was built</strong> explains the data pipeline.</p>
+<header class="hero wrap">
+<div>
+<p class="kicker">NYU CUSP · Big Data Management &amp; Analysis · Final project, December 2026</p>
+<h1>Where the <span>cloud</span> lands</h1>
+<p class="lead">Every photo you upload and every AI question you ask runs in a building somewhere. We found <b><span data-k="sites">483</span> of those buildings</b> in Virginia and New York, measured what changed around them, and traced how each one was approved.</p>
+<nav class="chapters" aria-label="Chapters">
+<a href="#locate"><span class="n">1 · Locate</span><h3>Where are they?</h3><p>No official list exists, so we built one from three open maps.</p></a>
+<a href="#measure"><span class="n">2 · Measure</span><h3>What changed around them?</h3><p>Forty years of satellite land cover, and the power grid next door.</p></a>
+<a href="#link"><span class="n">3 · Link</span><h3>How were they approved?</h3><p>Public votes, each tied to a quote from the official minutes.</p></a>
+</nav>
+</div>
+<div class="mapbox" id="heroMap" role="img" aria-label="Map of Virginia and New York with a dot for each of the 483 data center sites; most cluster in Northern Virginia."></div>
+</header>
 
-      <section class="abstract" aria-labelledby="abs-h">
-        <h2 id="abs-h">Summary</h2>
-        <p><strong>Question.</strong> Where are data centers in Virginia and New York, what is around them, and who decided they could be built?</p>
-        <p><strong>What we did.</strong> We combined 3 open sources (OpenStreetMap, Overture Maps and EPA facility records) to locate <span data-n="totals.sites"></span> data center sites in <span data-n="totals.places"></span> counties and cities. For every site we measured, with code, the land cover around it from 1985 to 2025 (satellite data), the distance to the nearest substation, the nearest school and how many people live within 1 km. For Loudoun County, Virginia, we also turned county meeting minutes into a table of <span data-n="decisions.n_votes"></span> public votes, each with a quote from the source.</p>
-        <p><strong>What we found.</strong> Three things, below.</p>
-      </section>
+<section class="band wrap" aria-labelledby="minute">
+<p class="kicker">In one minute</p>
+<h2 id="minute">Three things to remember</h2>
+<div class="figs">
+<div class="fig1"><p class="big" data-k="openPct">87%</p><p>of Virginia sites stand where the land was <b>mostly fields or forest in 1985</b>.</p></div>
+<div class="fig1"><p class="big" data-k="gridPct">74%</p><p>of Virginia sites are <b>within 1 km of an electrical substation</b>.</p></div>
+<div class="fig1"><p class="big"><span data-k="post">10</span> of <span data-k="votes">20</span></p><p>Loudoun public votes <b>postponed the decision</b>. In New York City, most sites need <b>no vote at all</b>.</p></div>
+</div>
+</section>
 
-      <section class="three" aria-labelledby="three-h">
-        <h2 id="three-h" class="visually-hidden">Three findings</h2>
-        <ol class="cards">
-          <li><a href="#land">
-            <span class="lens">Land</span>
-            <span class="big" data-pct="groups.va.mostly_open_1985|groups.va.n_sites"></span>
-            <span class="say">of Virginia data center sites stand where the land was <strong>mostly fields or forest in 1985</strong>. By 2025, only <span data-n="groups.va.mostly_open_2025"></span> of <span data-n="groups.va.n_sites"></span> still were.</span></a></li>
-          <li><a href="#energy">
-            <span class="lens">Energy</span>
-            <span class="big" data-pct="groups.va.substation_within_1km|groups.va.n_sites"></span>
-            <span class="say">of Virginia sites are <strong>within 1 km of an electrical substation</strong>. The typical (median) distance is <span data-n="groups.va.substation_median_m"></span> m.</span></a></li>
-          <li><a href="#decisions">
-            <span class="lens">Decisions</span>
-            <span class="big"><span data-n="decisions.n_votes"></span> votes</span>
-            <span class="say">for <span data-n="decisions.n_projects"></span> projects in Loudoun County, and <strong>half were postponements</strong>. In New York City, most districts allow data centers <strong>with no vote at all</strong>.</span></a></li>
-        </ol>
-      </section>
+<section id="locate" class="band" aria-labelledby="h-locate">
+<div class="wrap">
+<p class="kicker">1 · Locate</p>
+<h2 id="h-locate">Finding buildings no one lists</h2>
+<div class="scrolly">
+<div class="stick"><div class="mapbox" id="locMap" style="aspect-ratio:1/0.82;max-height:none" role="img" aria-label="Map of data center sites that zooms from both states to Northern Virginia and New York City as you read."></div></div>
+<div class="steps" data-scrolly="loc">
+<div class="step" data-s="all"><h3>There is no official list.</h3><p>Not in Virginia, not in New York. Data centers rarely put a sign on the door, so first we had to find them.</p></div>
+<div class="step" data-s="conf"><h3>So we asked three open maps.</h3><p><b>OpenStreetMap</b> (drawn by volunteers), <b>Overture</b> (a shared map from big tech companies) and <b>EPA air permits</b> (data centers run backup diesel generators, which need permits). When two of them point within 150 m of each other, we count one site.</p>
+<div class="legend"><span><i style="background:var(--v)"></i>3 sources agree: <span data-k="c3">16</span></span><span><i style="background:var(--vl)"></i>2 agree: <span data-k="c2">78</span></span><span><i style="background:#c9bdd3"></i>1 source: <span data-k="c1">389</span></span></div></div>
+<div class="step" data-s="nova"><h3>Most land in one corner.</h3><p><b>Loudoun County</b> alone has <span data-k="lou">229</span> sites and its neighbour <b>Prince William</b> has <span data-k="pw">90</span>. Together that is about two of every three sites we found.</p></div>
+<div class="step" data-s="nyc"><h3>New York is a different story.</h3><p><span data-k="ny">42</span> sites statewide, <span data-k="nycn">18</span> of them in New York City, inside dense blocks where almost every square metre was already built.</p></div>
+</div>
+</div>
+</div>
+</section>
 
-      <section id="map-sec" aria-labelledby="map-h">
-        <h2 id="map-h">The map</h2>
-        <p>Each dot is one data center site. Choose what the colour shows, then click a dot to open its page.</p>
-        <div class="map-controls">
-          <div role="group" aria-label="Colour the dots by">
-            <span class="ctl-label">Colour by</span>
-            <button type="button" data-mode="d85" aria-pressed="false">Land in 1985</button>
-            <button type="button" data-mode="d25" aria-pressed="true">Land in 2025</button>
-            <button type="button" data-mode="sub" aria-pressed="false">Distance to substation</button>
-          </div>
-          <div role="group" aria-label="Go to">
-            <span class="ctl-label">Go to</span>
-            <button type="button" data-go="nova">Northern Virginia</button>
-            <button type="button" data-go="va">Virginia</button>
-            <button type="button" data-go="nyc">New York City</button>
-            <button type="button" data-go="ny">New York State</button>
-          </div>
-        </div>
-        <div id="map" role="region" aria-label="Map of data center sites. The same numbers are in the charts and tables below."></div>
-        <div id="map-legend" class="legend"></div>
-      </section>
+<section id="measure" class="band" aria-labelledby="h-measure">
+<div class="wrap">
+<p class="kicker">2 · Measure</p>
+<h2 id="h-measure">Watch the violet spread</h2>
+<div class="scrolly">
+<div class="stick">
+<div class="landbox" id="land" role="img" aria-label="Land cover of an 8 km square in Ashburn, Virginia from 1985 to 2025. Built land, shown in violet, grows from about a quarter to more than four fifths of the square."><div class="pins" id="pins"></div></div>
+<div class="yearbar"><span class="year" id="year">1985</span><span class="built"><b id="builtPct">24%</b>of this square built</span></div>
+<label class="src" for="yr" style="display:block;text-align:center">Drag to change the year</label>
+<input type="range" id="yr" min="0" max="12" step="0.01" value="0">
+</div>
+<div class="steps" data-scrolly="land">
+<div class="step" data-y="0"><h3>This is a real piece of Virginia.</h3><p>An 8 km square of Ashburn, seen from space by U.S. government satellites. Each tiny square is 30 m by 30 m, coloured by what covered it that year.</p>
+<div class="legend"><span><i style="background:var(--v)"></i>Built up</span><span><i style="background:var(--vl)"></i>Lightly built (roads, lawns)</span><span><i style="background:var(--green)"></i>Forest</span><span><i style="background:var(--sand)"></i>Fields</span><span><i style="background:var(--water)"></i>Water</span></div></div>
+<div class="step" data-y="0"><h3>1985: mostly fields and forest.</h3><p>About <b data-k="w85">24%</b> of the square was built. Farms, woods and a few roads.</p></div>
+<div class="step" data-y="2"><h3>Then the cloud arrived.</h3><p>Scroll slowly. Each step is a real year: 2001, 2011, then every year from 2016 to 2025.</p></div>
+<div class="step" data-y="12"><h3>2025: <span data-k="w25">83%</span> built.</h3><p>The white dots are the <b><span data-k="wn">164</span> data center sites</b> we found inside this one square.</p></div>
+</div>
+</div>
 
-      <section id="land" aria-labelledby="land-h">
-        <p class="kicker">1 · Land</p>
-        <h2 id="land-h">They were built on land that used to be open</h2>
-        <p>Around the typical Loudoun County site, <strong><span data-n="groups.loudoun.developed_median.0"></span>%</strong> of the land within 500 m was developed in 1985. By 2025 it was <strong><span data-n="groups.loudoun.developed_median.12"></span>%</strong>. Prince William County followed the same path. New York City’s sites were already in fully built-up areas, so there was little left to change.</p>
-        <figure>
-          <figcaption><strong>Share of land within 500 m of a site classed as developed</strong> (median site, %)</figcaption>
-          <div id="chart-land" class="chart"></div>
-          <details><summary>Show the numbers</summary><div id="table-land"></div></details>
-        </figure>
-        <p class="note">From satellite land cover (USGS Annual NLCD, 30 m pixels, 13 years). “Developed” also includes roads and lawns. This shows what the land became, not that data centers alone changed it.</p>
-      </section>
+<div class="panelrow">
+<div class="card">
+<h3>Not just Ashburn</h3>
+<p class="sub">Land built within 500 m of the typical site, 1985 to 2025. <span style="color:var(--sand)">●</span> 1985 <span style="color:var(--v)">●</span> 2025</p>
+<div class="db" id="dumb"></div>
+<p class="src"><span data-k="open">383</span> of <span data-k="va">441</span> Virginia sites had less than half their surroundings built in 1985. “Built” includes roads and lawns, and it shows what the land became, not that data centers alone caused it.</p>
+</div>
+<div class="card">
+<h3>Right next to the grid</h3>
+<p class="sub">Virginia sites by distance to the nearest electrical substation.</p>
+<div class="bars" id="bars"></div>
+<p class="src">Median distance <b data-k="subm">360 m</b>. Close does not prove connected. New York grid data is not measured yet.</p>
+</div>
+</div>
+</div>
+</section>
 
-      <section id="energy" aria-labelledby="energy-h">
-        <p class="kicker">2 · Energy</p>
-        <h2 id="energy-h">They sit right next to the power grid</h2>
-        <p>Data centers need a lot of electricity, and the map shows it: <span data-n="groups.va.substation_within_1km"></span> of <span data-n="groups.va.n_sites"></span> Virginia sites are less than 1 km from a substation, and <span data-n="substation_bins_va.0.n"></span> are less than 250 m away.</p>
-        <figure>
-          <figcaption><strong>Virginia sites by distance to the nearest substation</strong> (number of sites)</figcaption>
-          <div id="chart-energy" class="chart"></div>
-          <details><summary>Show the numbers</summary><div id="table-energy"></div></details>
-        </figure>
-        <p class="note">Straight-line distance to substations mapped in OpenStreetMap. Being close does not prove a site is connected to that substation. New York is not included: the map server we needed was down, so New York sites show “No source”.</p>
-      </section>
+<section id="link" class="band" aria-labelledby="h-link">
+<div class="wrap">
+<p class="kicker">3 · Link</p>
+<h2 id="h-link">Approval depends on where you live</h2>
+<p class="lead" style="margin-top:20px">In Loudoun, a data center on new land needs two public votes: the <b>Planning Commission</b> recommends, then the <b>Board of Supervisors</b> decides. Every mark below is one vote, read from the official minutes.</p>
+<div class="versus">
+<div class="card">
+<div class="tl" id="tl"></div>
+<div class="legend"><span><i style="background:var(--v);border-radius:50%"></i>Yes</span><span><i style="background:var(--orange);border-radius:50%"></i>No</span><span><i style="border:2.5px solid #8a8a8a;border-radius:50%"></i>Postponed</span><span>● Planning Commission · ■ Board of Supervisors</span></div>
+</div>
+<div class="nyc">
+<p style="font-weight:600">Meanwhile in New York City</p>
+<p class="big">No vote</p>
+<p>The zoning rules allow data processing “as of right” in most commercial and all manufacturing districts. No hearing, so no public record to find.</p>
+<p style="font-size:13px">NYC Zoning Resolution §32-161, §42-161</p>
+</div>
+</div>
+</div>
+</section>
 
-      <section id="decisions" aria-labelledby="dec-h">
-        <p class="kicker">3 · Decisions</p>
-        <h2 id="dec-h">Who decides depends on where you are</h2>
-        <p>In Loudoun County, a project goes to the Planning Commission (which recommends) and then the Board of Supervisors (which decides), all in public meetings. Of the <span data-n="decisions.n_votes"></span> votes we found, <span data-n="decisions.n_postponed"></span> postponed the decision. Hiddenwood Assemblage came up <span data-n="decisions.longest.n"></span> times over 17 months before it was denied. The <span data-n="decisions.n_final_approved"></span> approved projects came with <span data-n="decisions.n_conditions"></span> written conditions.</p>
-        <figure>
-          <figcaption><strong>Every coded vote on 5 Loudoun County projects, 2023–2026</strong></figcaption>
-          <div id="chart-dec" class="chart"></div>
-          <div id="legend-dec" class="legend"></div>
-          <details><summary>Show the numbers</summary><div id="table-dec"></div></details>
-        </figure>
-        <p><strong>New York City is different.</strong> Its zoning rules have no “data center” use. The closest use (“computing infrastructure providers, data processing, web hosting”) is allowed by right in most commercial and all manufacturing districts, so a data center there usually needs no public vote.</p>
-        <p class="note">Loudoun votes were coded by an AI tool from the official minutes and have not yet been checked by a person. Each one links to its page in the minutes. NYC rule: Zoning Resolution §32-161 and §42-161.</p>
-      </section>
+<section id="meaning" class="band" aria-labelledby="h-mean" style="background:var(--panel)">
+<div class="wrap">
+<p class="kicker">What it means</p>
+<h2 id="h-mean">Some impacts show from space. Others only on paper.</h2>
+<div class="three">
+<div class="card" style="background:var(--bg)"><h3>Land and grid can be measured everywhere</h3><p>With free, open data and one method, for every site, in any state.</p></div>
+<div class="card" style="background:var(--bg)"><h3>Decisions show only where a vote is required</h3><p>“No decision shown” does not mean “no decision made”.</p></div>
+<div class="card" style="background:var(--bg)"><h3>The gaps are findings too</h3><p>Water use is public for none of the <span data-k="sites">483</span> sites. OpenAI’s December 2026 report gives water per question, not per building. We write “No source” rather than guess.</p></div>
+</div>
+</div>
+</section>
 
-      <section id="compare" aria-labelledby="cmp-h">
-        <h2 id="cmp-h">Two neighbouring counties side by side</h2>
-        <p>Loudoun and Prince William hold most of Virginia’s sites. Their surroundings look much alike. The big difference is what we can see about the decisions.</p>
-        <div id="compare-table"></div>
-      </section>
+<section id="how" class="band" aria-labelledby="h-how">
+<div class="wrap">
+<p class="kicker">How it was built</p>
+<h2 id="h-how">One recipe, run by code, top to bottom</h2>
+<p class="lead" style="margin-top:20px">Think of it as a kitchen: gather ingredients, keep the originals untouched, mix carefully, taste-test, then serve. Anyone can re-run it and get the same numbers.</p>
+<div class="route">
+<div class="station"><div class="no">1</div><h3>Collect</h3><p>Official downloads and open APIs. We read each site’s rules first.</p></div>
+<div class="station"><div class="no">2</div><h3>Keep the original</h3><p>Every file saved unchanged, with a digital fingerprint.</p></div>
+<div class="station"><div class="no">3</div><h3>Match</h3><p>Three maps, one site, if they agree within 150 m.</p></div>
+<div class="station"><div class="no">4</div><h3>Measure</h3><p>Code-based maps: rings, distances, satellite pixels.</p></div>
+<div class="station"><div class="no">5</div><h3>Read the minutes</h3><p>An AI tool codes each vote; code checks its quote is really there.</p></div>
+<div class="station"><div class="no">6</div><h3>Check</h3><p>Rules reject bad rows. <span data-k="tests">97</span> automatic tests.</p></div>
+<div class="station"><div class="no">7</div><h3>Store</h3><p>Compact Parquet tables, queried with DuckDB.</p></div>
+<div class="station"><div class="no">8</div><h3>Publish</h3><p>Small files, a static website, no server.</p></div>
+</div>
+<div class="stats">
+<div><b data-k="srcs">21</b><span>public sources</span></div>
+<div><b data-k="files">2,015</b><span>raw files</span></div>
+<div><b data-k="gb">3.08 GB</b><span>kept on disk</span></div>
+<div><b data-k="rows">24,633</b><span>measurements</span></div>
+<div><b data-k="tiles">1,872</b><span>satellite tiles</span></div>
+</div>
 
-      <section id="discussion" aria-labelledby="disc-h">
-        <h2 id="disc-h">What this means, and what we cannot see</h2>
-        <ul class="plain">
-          <li><strong>The visible impacts are the land and the grid.</strong> Both can be measured for every site from free, open data, and both point the same way: new sites on former open land, next to the power grid.</li>
-          <li><strong>Public decisions are only visible where a vote is required.</strong> Loudoun’s process leaves a paper trail, while New York City’s rules often do not. “No decision shown” does not mean “no decision made”.</li>
-          <li><strong>Water use is not public.</strong> The site pages show nearby streams and the watershed. That is <em>not</em> where a data center gets its water. No free source reports how much water a site uses (<a href="#ethics">see Ethics and privacy</a>).</li>
-          <li><strong>We cannot tell what kind of data center a site is.</strong> The type (for example cloud, colocation or AI) is “unknown” for all 483 sites, because no free source states it and we do not guess.</li>
-          <li><strong>Site locations are not certain.</strong> Only <span data-n="groups.va.confidence.high"></span> Virginia sites were confirmed by 3 independent sources. Most were found by one source only.</li>
-        </ul>
-      </section>
+<div class="qa">
+<div class="card"><h3>Where does the data come from?</h3><p>Only <b>free, public sources</b>: OpenStreetMap, Overture Maps, EPA permits, USGS satellite land cover, Census population, school locations, OpenStreetMap power lines, and Loudoun and New York City government records. Every row keeps its source link and download time.</p></div>
+<div class="card"><h3>Did you scrape websites?</h3><p>Mostly no: we used <b>official downloads and APIs</b>. Before touching any site we read its rules (robots.txt and terms). We waited 10 seconds between requests to Loudoun’s site, as it asks. When a site blocked us, we stopped. Nothing behind a login.</p></div>
+<div class="card"><h3>Why DuckDB, not Spark?</h3><p><b>Spark</b> splits work across many computers; worth it for terabytes. Our data fits on a laptop. <b>DuckDB</b> is a database in one file that reads only the columns and rows it needs, even from cloud files, so we queried Overture’s worldwide map and downloaded only our two states.</p></div>
+<div class="card"><h3>Is 3 GB really “big data”?</h3><p>By size alone, no: under about 10 GB is small to medium. But 3 GB is what we <b>kept</b>, not what we searched. The project is big on <b>variety</b> (maps, satellite images, tables, PDFs) and <b>veracity</b> (every number checkable).</p></div>
+<div class="card"><h3>Is it safe and private?</h3><p>No passwords or keys in the code. <b>No names of residents</b> who spoke at meetings, only organisations and vote totals. The website is static: no logins, no tracking, nothing to hack into.</p></div>
+<div class="card"><h3>Can I trust the votes?</h3><p>An AI tool read the minutes, but it must quote the exact sentence, and a program checks the quote exists in the document. They are still marked <b>not yet checked by a person</b>.</p></div>
+</div>
+<div class="cta">
+<a class="btn" href="https://chaitanyakukreja.github.io/where-the-cloud-lands-v2/explore/">Explore every site</a>
+<a class="btn ghost" href="https://chaitanyakukreja.github.io/where-the-cloud-lands-v2/tech.html">Full technical details</a>
+</div>
+</div>
+</section>
 
-      <section id="ethics" aria-labelledby="eth-h">
-        <h2 id="eth-h">Ethics and privacy</h2>
-        <ul class="plain">
-          <li><strong>Why water use stays unknown.</strong> The most detailed company report we found (OpenAI, December 2026) gives electricity and water <em>per ChatGPT question</em>. A typical question used 0.33 Wh of electricity and 0.002 mL of water at the data center. The report names no data center and no location. In its own words, it “measures queries, not communities.” So it cannot tell a resident how much water the building next door uses.</li>
-          <li><strong>We do not turn it into site numbers.</strong> Multiplying “water per question” for one of our sites would mean guessing which site serves which questions and how it is cooled. That would be an invented number, so the site pages say “No source” instead.</li>
-          <li><strong>Who reports matters.</strong> Those figures are reported by the company and have not been checked by anyone outside it. Everything on this site comes from public records and open data, each with its source.</li>
-          <li><strong>A small number per question can still be a large load in one place.</strong> Per-question figures and local, per-site figures answer different questions. Both are needed.</li>
-          <li><strong>Privacy.</strong> We never store the names of members of the public who spoke at meetings, only organisations and vote totals. Raw minutes that contain names stay off the public site. The OpenAI study took a similar approach, using only anonymous request data.</li>
-          <li><strong>Neutral language.</strong> The site describes what bodies decided and what records say. It does not judge any decision, company or person.</li>
-        </ul>
-        <p class="note">Source: OpenAI. (2026, December 9). <a href="https://openai.com/index/how-much-water-and-electricity-does-ai-use/" target="_blank" rel="noopener"><em>How much water and electricity does AI use?</em></a> Company estimate for July 2026, covering about a quarter of its computing. Training, API traffic and construction are not included.</p>
-      </section>
+<footer><div class="wrap">
+<p>Where the Cloud Lands · Chaitanya · NYU CUSP, Big Data Management &amp; Analysis · December 2026</p>
+<p>Sources: USGS Annual NLCD (doi:10.5066/P94UXNTS); © OpenStreetMap contributors (ODbL); Overture Maps Foundation; U.S. EPA ECHO; U.S. Census Bureau TIGER 2020 and ACS; NCES; Loudoun County and NYC public records. Descriptive only: no blame, no forecasts.</p>
+</div></footer>
 
-      <section id="methods" aria-labelledby="meth-h">
-        <h2 id="meth-h">Method in brief</h2>
-        <ol class="plain">
-          <li><strong>Find sites:</strong> OpenStreetMap, Overture Maps, and EPA facility records, matched when within 150 m of each other.</li>
-          <li><strong>Measure around them:</strong> land cover (USGS NLCD), substations (OpenStreetMap), schools (NCES), population (2020 Census). Distances use each site’s local map grid; areas use an equal-area grid.</li>
-          <li><strong>Read the decisions:</strong> Loudoun Planning Commission and Board minutes (PDF) turned into rows by an AI tool, each with an exact quote.</li>
-          <li><strong>Check:</strong> every raw file is saved unchanged with a fingerprint, every row keeps its source, and 97 automated tests run on the pipeline.</li>
-        </ol>
-        <p><a href="tech.html">Full technical details →</a></p>
-      </section>
-    </article>
-  </main>
+<script>
+{
+const $ = s => document.querySelector(s);
+const fmt = n => n.toLocaleString('en-US');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const setK = (k, v) => document.querySelectorAll(`[data-k="${k}"]`).forEach(el => el.textContent = v);
+const pct = (a, b) => Math.round(100 * a / b) + '%';
 
-  <footer class="foot">
-    <p>A student research project · Big Data Management &amp; Analysis · NYU CUSP · December 2026. Draft research data, not legal advice, and not an assessment of any decision, company or person.</p>
-    <p id="built" class="small"></p>
-  </footer>
-  <div id="tip" class="tip" role="tooltip" hidden></div>
+Promise.all(['data/story.json', 'data/map.json', 'data/land.json'].map(u => fetch(u).then(r => r.json())))
+  .then(([S, M, L]) => { fill(S, M, L); maps(M); land(L); charts(S); })
+  .catch(e => console.error('data load failed', e));
 
-  <script src="explore/vendor/maplibre/maplibre-gl.js"></script>
-  <script src="js/story.js"></script>
+function fill(S, M, L) {
+  const G = S.groups, D = S.decisions, T = S.tech, VA = G.va;
+  const conf = {high: 0, medium: 0, low: 0}; M.sites.forEach(s => conf[s.conf]++);
+  const v = {sites: fmt(S.totals.sites), openPct: pct(VA.mostly_open_1985, VA.n_sites), gridPct: pct(VA.substation_within_1km, VA.n_sites),
+    post: D.n_postponed, votes: D.n_votes, c3: conf.high, c2: conf.medium, c1: conf.low, lou: G.loudoun.n_sites, pw: G.prince_william.n_sites,
+    ny: G.ny.n_sites, nycn: G.nyc.n_sites, w85: Math.round(L.developed_pct[1985]) + '%', w25: Math.round(L.developed_pct[2025]) + '%', wn: L.n_sites,
+    open: VA.mostly_open_1985, va: VA.n_sites, subm: VA.substation_median_m + ' m', srcs: T.n_sources, files: fmt(T.raw_files), gb: T.raw_gb + ' GB',
+    rows: fmt(T.context_rows), tiles: fmt(T.nlcd_tiles)};
+  Object.entries(v).forEach(([k, x]) => setK(k, x));
+}
+
+/* ---------- maps ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+const confCol = {high: 'var(--v)', medium: 'var(--vl)', low: '#c9bdd3'};
+function drawMap(box, M) {
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', `0 0 ${M.w} ${M.h}`);
+  svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  svg.innerHTML = M.context.map(d => `<path class="ctx" d="${d}"/>`).join('') +
+    M.counties.map(c => `<path class="county${c.hl ? ' hl' : ''}" d="${c.d}"/>`).join('') +
+    M.states.map(d => `<path class="state" d="${d}"/>`).join('') +
+    M.sites.map((s, i) => `<circle class="dot" data-i="${i}" cx="${s.x}" cy="${s.y}" r="5.5"/>`).join('') + labels(M);
+  box.appendChild(svg);
+  return svg;
+}
+function labels(M) {
+  const at = (pl, dx, dy) => { const p = M.sites.filter(s => s.place === pl); return [p.reduce((a, s) => a + s.x, 0) / p.length + dx, p.reduce((a, s) => a + s.y, 0) / p.length + dy]; };
+  const L = [['Virginia', 400, M.h * 0.9], ['New York', 560, M.h * 0.18]];
+  return L.map(([t, x, y]) => `<text class="maplab" x="${x}" y="${y}" text-anchor="middle">${t}</text>`).join('');
+}
+function boundsOf(M, pred, pad) {
+  const p = M.sites.filter(pred); const xs = p.map(s => s.x), ys = p.map(s => s.y);
+  const x0 = Math.min(...xs) - pad, x1 = Math.max(...xs) + pad, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad;
+  return [x0, y0, x1 - x0, y1 - y0];
+}
+function maps(M) {
+  drawMap($('#heroMap'), M);
+  const svg = drawMap($('#locMap'), M);
+  const NYC = ['New York County', 'Kings County', 'Queens County', 'Bronx County', 'Richmond County'];
+  const views = {all: [0, 0, M.w, M.h], conf: [0, 0, M.w, M.h],
+    nova: boundsOf(M, s => s.place === 'Loudoun County' || s.place === 'Prince William County', 25),
+    nyc: boundsOf(M, s => NYC.includes(s.place), 30)};
+  let cur = views.all.slice(), anim = 0;
+  const dots = [...svg.querySelectorAll('.dot')];
+  function go(state) {
+    const to = views[state], from = cur.slice(), t0 = performance.now(), dur = reduce ? 0 : 1100;
+    const zoom = M.w / to[2];
+    dots.forEach((d, i) => {
+      d.style.fill = state === 'conf' ? confCol[M.sites[i].conf] : '';
+      d.setAttribute('r', 5.5 / Math.pow(zoom, 0.7));
+    });
+    cancelAnimationFrame(anim);
+    const step = now => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2;
+      cur = from.map((f, j) => f + (to[j] - f) * e);
+      svg.setAttribute('viewBox', cur.join(' '));
+      if (k < 1) anim = requestAnimationFrame(step);
+    };
+    anim = requestAnimationFrame(step);
+  }
+  watchSteps('loc', el => go(el.dataset.s));
+}
+
+/* ---------- scrolly step watcher ---------- */
+function watchSteps(name, onStep) {
+  const steps = [...document.querySelectorAll(`[data-scrolly="${name}"] .step`)];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { steps.forEach(s => s.classList.toggle('on', s === e.target)); onStep(e.target); }
+  }), {rootMargin: '-45% 0px -45% 0px'});
+  steps.forEach(s => io.observe(s));
+  steps[0].classList.add('on');
+}
+
+/* ---------- land timelapse ---------- */
+function land(L) {
+  const box = $('#land'), years = L.years, slider = $('#yr');
+  const imgs = years.map(y => { const im = new Image(); im.src = `data/land/${y}.png`; im.alt = ''; im.decoding = 'async'; box.insertBefore(im, $('#pins')); return im; });
+  $('#pins').innerHTML = L.sites.map(p => `<span style="left:${+p.x}%;top:${+p.y}%"></span>`).join('');
+  function show(f) {
+    f = Math.max(0, Math.min(years.length - 1, f));
+    const i = Math.floor(f), t = f - i;
+    imgs.forEach((im, j) => im.style.opacity = j === i ? 1 : (j === i + 1 ? t : 0));
+    const y = Math.round(f), yr = years[y];
+    $('#year').textContent = yr;
+    $('#builtPct').textContent = Math.round(L.developed_pct[yr]) + '%';
+    $('#pins').classList.toggle('on', f > years.length - 1.6);
+    slider.value = f;
+  }
+  show(0);
+  let dragged = false;
+  slider.addEventListener('input', () => { dragged = true; show(+slider.value); });
+  const wrap = document.querySelector('[data-scrolly="land"]');
+  const onScroll = () => {
+    if (dragged || reduce) return;
+    const steps = wrap.querySelectorAll('.step');
+    const mid = el => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+    const a = mid(steps[1]), b = mid(steps[3]);           // year 1985 at step 2, 2025 at step 4
+    const t = Math.max(0, Math.min(1, (innerHeight / 2 - a) / (b - a)));
+    show(t * (years.length - 1));
+  };
+  addEventListener('scroll', () => requestAnimationFrame(onScroll), {passive: true});
+  watchSteps('land', el => { if (reduce) show(+el.dataset.y); });
+  wrap.addEventListener('pointerdown', () => dragged = false);
+  addEventListener('wheel', () => dragged = false, {passive: true});
+  onScroll();
+}
+
+/* ---------- charts ---------- */
+function charts(S) {
+  const G = S.groups;
+  $('#dumb').innerHTML = [['Loudoun', G.loudoun], ['Prince William', G.prince_william], ['New York City', G.nyc]].map(([n, g]) => {
+    const a = g.developed_median[0], b = g.developed_median[g.developed_median.length - 1];
+    return `<span>${esc(n)}</span><span class="track"><span class="seg" style="left:${Math.min(a, b)}%;width:${Math.abs(b - a)}%"></span><span class="a" style="left:${a}%"></span><span class="b" style="left:${b}%"></span></span><span class="val">${a}% → ${b}%</span>`;
+  }).join('');
+  const bins = S.substation_bins_va, mx = Math.max(...bins.map(b => b.n));
+  $('#bars').innerHTML = bins.map((b, i) => `<span>${esc(b.label)}</span><span class="bar${i < 3 ? ' near' : ''}" style="width:${100 * b.n / mx}%"></span><span class="n">${b.n}</span>`).join('');
+  const D = S.decisions, t0 = new Date('2023-06-01'), t1 = new Date('2026-09-01');
+  const X = d => 100 * (new Date(d) - t0) / (t1 - t0);
+  const apps = [...new Set(D.rows.map(r => r.app))];
+  const cls = {recommended_approval: 'yes', approved_with_conditions: 'yes', recommended_denial: 'no', denied: 'no', deferred: 'wait'};
+  $('#tl').innerHTML = apps.map(a => `<div class="tlr"><span class="nm">${esc(a)}</span><span class="ln">${D.rows.filter(r => r.app === a).map(r =>
+      `<span class="mk ${cls[r.outcome] || 'wait'}${r.body === 'Board of Supervisors' ? ' sq' : ''}" style="left:${X(r.date)}%" title="${esc(r.date + ' · ' + r.body + ' · ' + r.outcome_label)}"></span>`).join('')}</span></div>`).join('') +
+    `<div class="tlaxis"><div></div><div>${['2024', '2025', '2026'].map(y => `<span style="left:${X(y + '-01-01')}%">${y}</span>`).join('')}</div></div>`;
+}
+}
+</script>
 </body>
 </html>
