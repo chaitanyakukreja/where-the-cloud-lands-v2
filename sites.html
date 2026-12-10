@@ -165,7 +165,7 @@ const num = n => Number(n).toLocaleString('en-US');
 const dist = m => m == null ? null : (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DEFAULT = 'VA-LOU-S-0228';
-const DATA_V = '50';   // bump when the data files change, so browsers fetch fresh copies
+const DATA_V = '51';   // bump when the data files change, so browsers fetch fresh copies
 const FIELD = 5351;   // one American football field with end zones, 360 x 160 ft, in m²
 let IDX = [], map, ready = false, current = null;
 
@@ -193,7 +193,6 @@ fetch('data/sites_index.json?v=' + DATA_V).then(r => r.json()).then(d => {
 function initMap() {
   map = new maplibregl.Map({container: 'map', style: 'https://tiles.openfreemap.org/styles/positron', center: [-77.45, 39.0], zoom: 9, attributionControl: {compact: true}});
   map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
-  window.siteMap = map;   // for checking from the browser console
   map.on('load', () => {
     $('#maploading')?.remove();
     map.addSource('sites', {type: 'geojson', data: {type: 'FeatureCollection', features: IDX.map((s, i) => ({type: 'Feature', id: i, properties: {id: s.id, area: s.confidence === 'approximate'}, geometry: {type: 'Point', coordinates: [s.lon, s.lat]}}))}});
@@ -319,7 +318,7 @@ function render(S) {
 <p class="where">Loudoun County, Virginia · applicant ${esc(S.case.applicant)} · ${S.case.acres} acres</p>
 <p class="ans none" style="margin-top:12px">Exact location not found. The dashed shape is a rough search area.</p>
 <p class="empty">${esc(S.area.why)} The county describes the land as: “${esc(S.area.description)}” (${esc(S.area.description_source)}). We drew the shape through the points below; Belmont’s ${S.case.acres} acres lie somewhere inside it. It is <b>not</b> linked to any mapped building.</p>
-<ul class="src" style="padding-left:18px">${S.area.corners.map(c => `<li>${c.lonlat[1].toFixed(4)}, ${c.lonlat[0].toFixed(4)} · ${esc(c.source)}</li>`).join('')}</ul>
+<p class="src">${esc(S.area.edges_note || '')}</p><ul class="src" style="padding-left:18px">${S.area.corners.map(c => `<li>${c.lonlat[1].toFixed(4)}, ${c.lonlat[0].toFixed(4)} · ${esc(c.source)}</li>`).join('')}</ul>
 <div class="claim"><div class="ev"><b>What we measured</b>nothing yet: land, grid and neighbours need the exact land</div><div class="pr"><b>What was promised</b>${S.promises.length} commitments by the builder in the approval</div></div></div>`);
   }
   if (S.kind !== 'area') html.push(`<div class="hero rise"><h2>${esc(S.name || 'Unnamed site')}</h2>
